@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CamperClub" />
   <link rel="apple-touch-icon" href="icons/icon-192.svg" />
-  <title>Camper Club ISONZO</title>
+  <title>Camper Club Amici</title>
   <style>
     :root {
       --verde: #2b593f;
@@ -274,6 +274,28 @@
     .pin-row input {
       max-width: 220px;
     }
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 25, 19, 0.62);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-card {
+      background: #fff;
+      border: 1px solid var(--bordo);
+      border-radius: 14px;
+      padding: 18px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
     .nascosto { display: none !important; }
   </style>
 </head>
@@ -281,16 +303,16 @@
   <header>
     <div class="header-wrap">
       <div>
-        <h1>🚐 Camper Club Isonzo</h1>
+        <h1>🚐 Camper Club Amici</h1>
         <p id="utenteAttivoTesto">Caricamento...</p>
       </div>
       <div class="top-bar">
         <label for="selettoreSocio">Socio:</label>
         <select id="selettoreSocio" onchange="cambiaSocioAttivo(this.value)"></select>
-        <input type="text" id="inputCredenziale" placeholder="Email o codice (es. PAOLO01)" />
+        <input type="password" id="inputCredenziale" placeholder="Password / codice socio (o email)" autocomplete="current-password" />
         <button type="button" class="btn-verde" onclick="accediSocio()">Accedi</button>
         <button type="button" class="btn-chiaro" onclick="esciSocio()">Esci</button>
-        <button type="button" class="btn-chiaro" onclick="ripristinaDati()">Dati base</button>
+        <button type="button" class="btn-chiaro" onclick="ripristinaDati()">🔒 Dati base</button>
       </div>
     </div>
   </header>
@@ -301,7 +323,7 @@
     <section id="boxInstallazioneApp" class="scheda" style="margin-bottom: 16px; border-left: 4px solid var(--arancio);">
       <div class="scheda-top">
         <div>
-          <h3>📲 Installa Camper Club Isonzo su Android e iPhone</h3>
+          <h3>📲 Installa Camper Club Amici su Android e iPhone</h3>
           <p class="nota">
             Su <strong>Android (Chrome)</strong>: tocca <strong>Installa App</strong> o i tre puntini in alto → <em>Installa app</em>.
             Su <strong>iPhone / iPad (Safari)</strong>: tocca il pulsante <strong>Condividi</strong> → <em>Aggiungi alla schermata Home</em>.
@@ -335,7 +357,7 @@
         <div class="form-griglia">
           <div class="campo">
             <label for="sbUrl">Supabase Project URL</label>
-            <input type="url" id="sbUrl" placeholder="https://ewdlzwnfpguwzwnqjdgm.supabase.co" />
+            <input type="url" id="sbUrl" placeholder="https://xyz123.supabase.co" />
           </div>
           <div class="campo">
             <label for="sbKey">Supabase Anon Key</label>
@@ -343,7 +365,7 @@
           </div>
           <div class="campo">
             <label for="sbStanza">Codice Club / Stanza</label>
-            <input type="text" id="sbStanza" placeholder="camper-club" />
+            <input type="text" id="sbStanza" placeholder="camper-club-amici" />
           </div>
         </div>
         <div class="azioni" style="margin-top: 10px;">
@@ -359,7 +381,7 @@
         <div>
           <h3 id="statoAutenticazioneTitolo">🔐 Autenticazione Socio</h3>
           <p class="nota" id="statoAutenticazioneDescr">
-            Seleziona il tuo nome in alto (o inserisci direttamente la tua <strong>email</strong> o il tuo <strong>codice socio</strong>) per identificarti, pubblicare in bacheca e confermare le uscite.
+            Seleziona il tuo nome in alto e inserisci la tua <strong>password / codice socio</strong> (oppure digita direttamente il tuo codice/email) e clicca <strong>Accedi</strong> per pubblicare in bacheca e confermare le uscite.
           </p>
         </div>
         <span id="badgeSessione" class="badge badge-no">Non autenticato</span>
@@ -531,7 +553,7 @@
             <input type="hidden" id="socioModificaId" />
             <div class="campo"><label for="sNome">Nome e Cognome *</label><input type="text" id="sNome" required placeholder="Es. Marco Rossi" /></div>
             <div class="campo"><label for="sEmail">Email *</label><input type="email" id="sEmail" required placeholder="Es. marco.rossi@esempio.it" /></div>
-            <div class="campo"><label for="sCodice">Codice accesso socio</label><input type="text" id="sCodice" placeholder="Es. MARCO01 (auto se vuoto)" /></div>
+            <div class="campo"><label for="sCodice">Password / Codice accesso socio</label><input type="text" id="sCodice" placeholder="Es. MARCO01 o password (auto se vuoto)" /></div>
             <div class="campo"><label for="sTelefono">Telefono *</label><input type="tel" id="sTelefono" required placeholder="Es. 3331234567" /></div>
             <div class="campo">
               <label for="sRuolo">Ruolo</label>
@@ -551,7 +573,7 @@
                 <option value="No">Da saldare</option>
               </select>
             </div>
-            <div class="campo"><label for="sImportoQuota">Importo quota in cassa (€)</label><input type="number" id="sImportoQuota" step="0.01" min="0" value="40.00" /></div>
+            <div class="campo"><label for="sImportoQuota">Importo quota in cassa (€)</label><input type="number" id="sImportoQuota" step="0.01" min="0" value="30.00" /></div>
             <div class="campo" style="grid-column: 1 / -1;">
               <label>Dimensioni Camper (in metri)</label>
               <div class="tre-caselle">
@@ -596,6 +618,19 @@
     </section>
   </main>
 
+  <div id="modalPinDatiBase" class="modal-overlay nascosto" onclick="if(event.target===this)chiudiModalPinDatiBase()">
+    <div class="modal-card">
+      <h3>🔒 Conferma PIN — Dati base</h3>
+      <p class="nota">Inserisci il <strong>PIN Presidente</strong> per azzerare e ripristinare i dati base del club:</p>
+      <input type="password" id="inputPinDatiBase" inputmode="numeric" maxlength="12" placeholder="Inserisci PIN (es. 1234)" onkeydown="if(event.key==='Enter'){event.preventDefault();confermaRipristinaDatiConPin();}" />
+      <p id="errorePinDatiBase" class="nota nascosto" style="color:var(--no-txt);font-weight:700;"></p>
+      <div class="azioni" style="justify-content:flex-end;">
+        <button type="button" class="btn-chiaro" onclick="chiudiModalPinDatiBase()">Annulla</button>
+        <button type="button" class="btn-rosso" onclick="confermaRipristinaDatiConPin()">🔓 Ripristina Dati base</button>
+      </div>
+    </div>
+  </div>
+
   <nav class="barra-basso">
     <button type="button" id="nav-uscite" class="attivo" onclick="apriSezione('uscite')"><span>📅</span><span>Uscite</span></button>
     <button type="button" id="nav-bacheca" onclick="apriSezione('bacheca')"><span>📌</span><span>Bacheca</span></button>
@@ -604,7 +639,7 @@
   </nav>
 
   <script>
-    const CHIAVE_DATI = "camper_club_cloud_v7";
+    const CHIAVE_DATI = "camper_club_cloud_v10";
     const CHIAVE_CLOUD = "camper_club_supabase_cfg_v1";
 
     const DATI_INIZIALI = {
@@ -613,12 +648,9 @@
       presidenteAttivo: false,
       pinPresidente: "1234",
       soci: [
-        { id: "S1", nome: "Paolo Ciaramella", email: "paolo.ciaramella@camperclub.it", codice: "PAOLO01", telefono: "3330001111", ruolo: "Presidente", camper: "Mansardato su Ducato", targa: "EM456KL", lunghezza: "7.15", larghezza: "2.35", altezza: "3.10", quotaPagata: "Sì" },
-        
+        { id: "S1", nome: "Pasquale Ciaramella", email: "", codice: "PASQUALE01", telefono: "", ruolo: "Presidente", camper: "Da inserire", targa: "", lunghezza: "", larghezza: "", altezza: "", quotaPagata: "Sì" }
       ],
-      uscite: [
-        { id: "U1", titolo: "Uscita d'Inverno tra i Colli", data: "2026-12-12", luogo: "Area Sosta Colline", note: "Ritrovo nel pomeriggio, grigliata e due passi in compagnia.", fileNome: "", fileTipo: "", fileDataUrl: "", partecipanti: ["S1", "S2"] }
-      ],
+      uscite: [],
       bacheca: [
         {
           id: "B1",
@@ -632,25 +664,9 @@
           fileNome: "",
           fileTipo: "",
           fileDataUrl: ""
-        },
-        {
-          id: "B2",
-          titolo: "Controllo guarnizioni e impianto antigelo prima dell'inverno",
-          categoria: "Consigli & Tecnica",
-          testo: "Ricordatevi di svuotare il boiler Truma o lasciare il riscaldamento al minimo quando le temperature scendono sotto zero.",
-          autoreId: "S2",
-          autoreNome: "Luca Bianchi",
-          data: "2026-11-28",
-          inEvidenza: false,
-          fileNome: "",
-          fileTipo: "",
-          fileDataUrl: ""
         }
       ],
-      cassa: [
-        { id: "M1", tipo: "Entrata", importo: 90, data: "2026-11-15", causale: "Quote sociali iniziali (3 soci)" },
-        { id: "M2", tipo: "Uscita", importo: 15, data: "2026-11-22", causale: "Stampa volantini e badge raduno" }
-      ]
+      cassa: []
     };
 
     let configCloud = caricaConfigCloud();
@@ -910,10 +926,54 @@
     }
 
     function ripristinaDati() {
+      const mod = document.getElementById("modalPinDatiBase");
+      const inp = document.getElementById("inputPinDatiBase");
+      const err = document.getElementById("errorePinDatiBase");
+      if (err) {
+        err.textContent = "";
+        err.classList.add("nascosto");
+      }
+      if (inp) inp.value = "";
+      if (mod) mod.classList.remove("nascosto");
+      if (inp) setTimeout(() => inp.focus(), 50);
+    }
+
+    function chiudiModalPinDatiBase() {
+      const mod = document.getElementById("modalPinDatiBase");
+      const inp = document.getElementById("inputPinDatiBase");
+      if (inp) inp.value = "";
+      if (mod) mod.classList.add("nascosto");
+    }
+
+    function confermaRipristinaDatiConPin() {
+      const pinAtteso = String(dati.pinPresidente || "1234").trim();
+      const inp = document.getElementById("inputPinDatiBase");
+      const err = document.getElementById("errorePinDatiBase");
+      const pinInserito = (inp ? inp.value : "").trim();
+      if (!pinInserito) {
+        if (err) {
+          err.textContent = "Inserisci il PIN Presidente.";
+          err.classList.remove("nascosto");
+        }
+        if (inp) inp.focus();
+        return;
+      }
+      if (pinInserito !== pinAtteso) {
+        if (err) {
+          err.textContent = "PIN errato. Riprova.";
+          err.classList.remove("nascosto");
+        }
+        if (inp) {
+          inp.value = "";
+          inp.focus();
+        }
+        return;
+      }
+      chiudiModalPinDatiBase();
       dati = clonaIniziali();
       salvaDati();
       aggiornaTutto();
-      mostraEsito("Dati di esempio ripristinati.", false);
+      mostraEsito("Dati base ripristinati con successo.", false);
     }
 
     function apriSezione(nome) {
@@ -984,26 +1044,47 @@
       const cred = document.getElementById("inputCredenziale").value.trim().toLowerCase();
       const selId = document.getElementById("selettoreSocio").value;
       let socioTrovato = null;
-      if (cred) {
+
+      if (selId) {
+        const selezionato = dati.soci.find(s => s.id === selId);
+        if (!selezionato) {
+          mostraEsito("Socio selezionato non valido.", true);
+          return;
+        }
+        const codiceSocio = (selezionato.codice || "").trim().toLowerCase();
+        const emailSocio = (selezionato.email || "").trim().toLowerCase();
+
+        if (codiceSocio) {
+          if (!cred) {
+            mostraEsito(`Inserisci la password / codice accesso di ${selezionato.nome} per accedere.`, true);
+            return;
+          }
+          if (cred !== codiceSocio && !(emailSocio && cred === emailSocio)) {
+            mostraEsito(`Password o codice errato per ${selezionato.nome}.`, true);
+            return;
+          }
+          socioTrovato = selezionato;
+        } else {
+          if (cred && emailSocio && cred !== emailSocio) {
+            mostraEsito(`Credenziale non valida per ${selezionato.nome}.`, true);
+            return;
+          }
+          socioTrovato = selezionato;
+        }
+      } else if (cred) {
         socioTrovato = dati.soci.find(s =>
-          (s.email && s.email.trim().toLowerCase() === cred) ||
-          (s.codice && s.codice.trim().toLowerCase() === cred)
+          (s.codice && s.codice.trim().toLowerCase() === cred) ||
+          (s.email && s.email.trim().toLowerCase() === cred)
         );
         if (!socioTrovato) {
-          mostraEsito("Nessun socio trovato con questa email o codice accesso.", true);
+          mostraEsito("Password, codice socio o email non riconosciuti.", true);
           return;
         }
-        if (selId && selId !== socioTrovato.id) {
-          mostraEsito(`Email/codice corrisponde a ${socioTrovato.nome}, non al socio selezionato.`, true);
-          return;
-        }
-      } else if (selId) {
-        socioTrovato = dati.soci.find(s => s.id === selId);
-      }
-      if (!socioTrovato) {
-        mostraEsito("Seleziona un socio oppure inserisci email o codice accesso.", true);
+      } else {
+        mostraEsito("Seleziona un socio e inserisci la sua password / codice accesso.", true);
         return;
       }
+
       dati.socioAttivoId = socioTrovato.id;
       dati.autenticato = true;
       document.getElementById("inputCredenziale").value = "";
@@ -1065,7 +1146,7 @@
         badgeSess.textContent = "Non autenticato";
         badgeSess.className = "badge badge-no";
         titSess.textContent = "🔐 Autenticazione Socio";
-        descSess.innerHTML = "Seleziona il tuo nome in alto oppure inserisci la tua <strong>email</strong> o il tuo <strong>codice socio</strong> (es. <code>PAOLO01</code>) e clicca <strong>Accedi</strong> per scrivere in bacheca e confermare le uscite.";
+        descSess.innerHTML = "Seleziona il tuo nome in alto e inserisci la tua <strong>password / codice socio</strong> (es. <code>PASQUALE01</code>, oppure digita direttamente il codice/email) e clicca <strong>Accedi</strong> per scrivere in bacheca e confermare le uscite.";
       }
 
       const isPres = Boolean(dati.presidenteAttivo);
