@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2b593f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CamperClub" />
+  <link rel="apple-touch-icon" href="icons/icon-192.svg" />
+  <title>Camper Club Amici</title>
+  <style>
+    :root {
+      --verde: #2b593f;
+      --verde-scuro: #1c3d2a;
+      --arancio: #d97724;
+      --sfondo: #f3f5f2;
+      --bianco: #ffffff;
+      --testo: #1f2621;
+      --grigio: #5e6a61;
+      --bordo: #d8e0d9;
+      --ok-bg: #e2f3e8;
+      --ok-txt: #185c2d;
+      --no-bg: #fdeaea;
+      --no-txt: #9b1c1c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--sfondo);
+      color: var(--testo);
+      padding-bottom: 84px;
+      line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(135deg, var(--verde), var(--verde-scuro));
+      color: #fff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header-wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header h1 { font-size: 1.2rem; }
+    header p { font-size: 0.82rem; opacity: 0.9; }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+    }
+    .top-bar select, .top-bar input {
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: none;
+      font-size: 0.84rem;
+    }
+    .top-bar select { font-weight: 600; background: #fff; color: var(--testo); }
+    .top-bar input { width: 170px; background: #fff; color: var(--testo); }
+    main { max-width: 980px; margin: 18px auto; padding: 0 14px; }
+    .titolo-sezione {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .titolo-sezione h2 { font-size: 1.15rem; color: var(--verde-scuro); }
+    .nota { font-size: 0.84rem; color: var(--grigio); }
+    .griglia {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .cassa-kpi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi-box {
+      border: 1px solid var(--bordo);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fafcfb;
+    }
+    .kpi-box span { display: block; font-size: 0.78rem; color: var(--grigio); font-weight: 600; }
+    .kpi-box strong { font-size: 1.2rem; margin-top: 2px; display: block; }
+    .cifra-ent { color: var(--ok-txt); }
+    .cifra-usc { color: var(--no-txt); }
+    .scheda {
+      background: var(--bianco);
+      border: 1px solid var(--bordo);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .scheda-evidenza {
+      border: 2px solid var(--arancio);
+      background: #fffdf9;
+    }
+    .scheda-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .scheda h3 { font-size: 1.02rem; }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-txt); }
+    .badge-no { background: var(--no-bg); color: var(--no-txt); }
+    .badge-pres { background: #e6eefc; color: #1d4ed8; }
+    .badge-dir { background: #fff3e4; color: #9a4a06; }
+    .badge-pin { background: #fef3c7; color: #92400e; }
+    .misure-box {
+      background: #f6f9f6;
+      border: 1px solid var(--bordo);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+    }
+    .allegato-box {
+      background: #eef5fc;
+      border: 1px solid #c6dcf2;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .azioni {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+    button, .link-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn-verde { background: var(--verde); color: #fff; }
+    .btn-arancio { background: var(--arancio); color: #fff; }
+    .btn-chiaro { background: #fff; color: var(--testo); border: 1px solid var(--bordo); }
+    .btn-rosso { background: var(--no-bg); color: var(--no-txt); }
+    .form-griglia {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+    .tre-caselle {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .campo { display: flex; flex-direction: column; gap: 4px; }
+    .campo label { font-size: 0.8rem; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--bordo);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    .avviso-esito {
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .esito-ok { background: var(--ok-bg); color: var(--ok-txt); }
+    .esito-err { background: var(--no-bg); color: var(--no-txt); }
+    .riga-gestione {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px;
+      border: 1px solid var(--bordo);
+      border-radius: 8px;
+      background: #fafcfb;
+    }
+    .filtri-bacheca {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .filtri-bacheca button.filtro-attivo {
+      background: var(--verde);
+      color: #fff;
+      border-color: var(--verde);
+    }
+    nav.barra-basso {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--bordo);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px;
+      z-index: 20;
+    }
+    nav.barra-basso button {
+      background: transparent;
+      color: var(--grigio);
+      flex: 1;
+      max-width: 220px;
+      flex-direction: column;
+      gap: 2px;
+      padding: 6px 4px;
+      font-size: 0.75rem;
+    }
+    nav.barra-basso button.attivo {
+      background: #e6f0e9;
+      color: var(--verde-scuro);
+      font-weight: 700;
+    }
+    .pin-box {
+      background: #f4f7f5;
+      border: 1px solid var(--bordo);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .pin-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .pin-row input {
+      max-width: 220px;
+    }
+    .nascosto { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-wrap">
+      <div>
+        <h1>🚐 Camper Club Amici</h1>
+        <p id="utenteAttivoTesto">Caricamento...</p>
+      </div>
+      <div class="top-bar">
+        <label for="selettoreSocio">Socio:</label>
+        <select id="selettoreSocio" onchange="cambiaSocioAttivo(this.value)"></select>
+        <input type="text" id="inputCredenziale" placeholder="Email o codice (es. PAOLO01)" />
+        <button type="button" class="btn-verde" onclick="accediSocio()">Accedi</button>
+        <button type="button" class="btn-chiaro" onclick="esciSocio()">Esci</button>
+        <button type="button" class="btn-chiaro" onclick="ripristinaDati()">Dati base</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="messaggioEsito" class="avviso-esito nascosto"></div>
+
+    <section id="boxInstallazioneApp" class="scheda" style="margin-bottom: 16px; border-left: 4px solid var(--arancio);">
+      <div class="scheda-top">
+        <div>
+          <h3>📲 Installa Camper Club Amici su Android e iPhone</h3>
+          <p class="nota">
+            Su <strong>Android (Chrome)</strong>: tocca <strong>Installa App</strong> o i tre puntini in alto → <em>Installa app</em>.
+            Su <strong>iPhone / iPad (Safari)</strong>: tocca il pulsante <strong>Condividi</strong> → <em>Aggiungi alla schermata Home</em>.
+          </p>
+        </div>
+        <div class="azioni" style="padding-top:0;">
+          <button type="button" id="btnInstallaPwa" class="btn-arancio nascosto" onclick="avviaInstallazionePwa()">⬇️ Installa App</button>
+          <button type="button" class="btn-chiaro" onclick="nascondiBannerInstallazione()">Nascondi</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="scheda" style="margin-bottom: 16px; border-left: 4px solid var(--verde);">
+      <div class="scheda-top">
+        <div>
+          <h3>☁️ Sincronizzazione Club Online (Supabase)</h3>
+          <p class="nota" id="statoCloudTesto">
+            Modalità locale attiva. Collega un progetto gratuito Supabase per condividere soci, uscite, bacheca, allegati e cassa tra tutti i telefoni.
+          </p>
+        </div>
+        <div class="azioni" style="padding-top:0;">
+          <button type="button" class="btn-verde" onclick="sincronizzaOraCloud()">🔄 Sincronizza ora</button>
+          <button type="button" class="btn-chiaro" onclick="toggleConfigCloud()">⚙️ Configura Cloud</button>
+        </div>
+      </div>
+
+      <div id="pannelloConfigCloud" class="nascosto" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--bordo);">
+        <p class="nota" style="margin-bottom: 8px;">
+          Inserisci <strong>Project URL</strong> e <strong>Anon Key</strong> del tuo progetto Supabase (tabella <code>club_stato</code>):
+        </p>
+        <div class="form-griglia">
+          <div class="campo">
+            <label for="sbUrl">Supabase Project URL</label>
+            <input type="url" id="sbUrl" placeholder="https://xyz123.supabase.co" />
+          </div>
+          <div class="campo">
+            <label for="sbKey">Supabase Anon Key</label>
+            <input type="text" id="sbKey" placeholder="eyJhbGciOiJIUzI1NiIs..." />
+          </div>
+          <div class="campo">
+            <label for="sbStanza">Codice Club / Stanza</label>
+            <input type="text" id="sbStanza" placeholder="camper-club-amici" />
+          </div>
+        </div>
+        <div class="azioni" style="margin-top: 10px;">
+          <button type="button" class="btn-verde" onclick="salvaConfigCloud()">Salva e Collega</button>
+          <button type="button" class="btn-arancio" onclick="caricaStatoLocaleSuCloud()">⬆️ Invia dati locali al Cloud</button>
+          <button type="button" class="btn-chiaro" onclick="disattivaCloud()">Usa solo locale</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="scheda" style="margin-bottom: 16px;">
+      <div class="scheda-top">
+        <div>
+          <h3 id="statoAutenticazioneTitolo">🔐 Autenticazione Socio</h3>
+          <p class="nota" id="statoAutenticazioneDescr">
+            Seleziona il tuo nome in alto (o inserisci direttamente la tua <strong>email</strong> o il tuo <strong>codice socio</strong>) per identificarti, pubblicare in bacheca e confermare le uscite.
+          </p>
+        </div>
+        <span id="badgeSessione" class="badge badge-no">Non autenticato</span>
+      </div>
+    </section>
+
+    <!-- SEZIONE 1: USCITE -->
+    <section id="sez-uscite">
+      <div class="titolo-sezione">
+        <h2>📅 Uscite & Raduni</h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="nota" id="conteggioUscite"></span>
+          <button type="button" class="btn-chiaro" onclick="stampaTutteUscite()">🖨️ Stampa Uscite</button>
+        </div>
+      </div>
+      <div id="listaUscite" class="griglia"></div>
+    </section>
+
+    <!-- SEZIONE 2: BACHECA -->
+    <section id="sez-bacheca" class="nascosto">
+      <div class="titolo-sezione">
+        <h2>📌 Bacheca del Club</h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="nota" id="conteggioBacheca"></span>
+          <button type="button" class="btn-chiaro" onclick="stampaBacheca()">🖨️ Stampa Bacheca</button>
+        </div>
+      </div>
+
+      <!-- Modulo nuovo messaggio in bacheca -->
+      <div class="scheda" style="margin-bottom: 16px;">
+        <h3>✍️ Pubblica un avviso in Bacheca</h3>
+        <p class="nota" id="infoAutoreBacheca">
+          Accedi come socio in alto per pubblicare comunicazioni, proposte di viaggio, consigli tecnici o annunci mercatino.
+        </p>
+        <form onsubmit="aggiungiPostBacheca(event)" class="form-griglia">
+          <div class="campo">
+            <label for="bTitolo">Titolo avviso *</label>
+            <input type="text" id="bTitolo" required placeholder="Es. Proposta ponte del 2 giugno / Portabici usato" />
+          </div>
+          <div class="campo">
+            <label for="bCategoria">Categoria *</label>
+            <select id="bCategoria">
+              <option value="Comunicazione Club">📢 Comunicazione Club</option>
+              <option value="Proposta Uscita">🗺️ Proposta Uscita / Itinerario</option>
+              <option value="Consigli & Tecnica">🔧 Consigli & Tecnica Camper</option>
+              <option value="Mercatino Soci">🏷️ Mercatino & Scambio tra Soci</option>
+            </select>
+          </div>
+          <div class="campo" id="boxPinPresidente">
+            <label for="bInEvidenza">Evidenza (Presidente)</label>
+            <select id="bInEvidenza">
+              <option value="No">Messaggio normale</option>
+              <option value="Sì">📌 Fissa in alto (In evidenza)</option>
+            </select>
+          </div>
+          <div class="campo" style="grid-column: 1 / -1;">
+            <label for="bTesto">Messaggio *</label>
+            <textarea id="bTesto" required placeholder="Scrivi qui il testo dell'avviso per tutti i soci..."></textarea>
+          </div>
+          <div class="campo" style="grid-column: 1 / -1;">
+            <label for="bFile">📎 Allega immagine o documento (opzionale, max 2 MB)</label>
+            <input type="file" id="bFile" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" />
+          </div>
+          <div class="azioni" style="grid-column: 1 / -1;">
+            <button type="submit" class="btn-verde">Pubblica in Bacheca</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Filtri rapidi categoria bacheca -->
+      <div class="filtri-bacheca" id="filtriBacheca">
+        <button type="button" class="btn-chiaro filtro-attivo" onclick="impostaFiltroBacheca('Tutte', this)">Tutte</button>
+        <button type="button" class="btn-chiaro" onclick="impostaFiltroBacheca('Comunicazione Club', this)">📢 Comunicazioni</button>
+        <button type="button" class="btn-chiaro" onclick="impostaFiltroBacheca('Proposta Uscita', this)">🗺️ Proposte Uscite</button>
+        <button type="button" class="btn-chiaro" onclick="impostaFiltroBacheca('Consigli & Tecnica', this)">🔧 Consigli & Tecnica</button>
+        <button type="button" class="btn-chiaro" onclick="impostaFiltroBacheca('Mercatino Soci', this)">🏷️ Mercatino Soci</button>
+      </div>
+
+      <div id="listaBacheca" class="griglia"></div>
+    </section>
+
+    <!-- SEZIONE 3: SOCI -->
+    <section id="sez-soci" class="nascosto">
+      <div class="titolo-sezione">
+        <h2>👥 Soci & Camper</h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="nota" id="conteggioSoci"></span>
+          <button type="button" class="btn-verde" onclick="stampaListaSoci()">🖨️ Stampa Lista Soci</button>
+        </div>
+      </div>
+      <div id="listaSoci" class="griglia"></div>
+    </section>
+
+    <!-- SEZIONE 4: PRESIDENTE -->
+    <section id="sez-presidente" class="nascosto">
+      <div class="scheda" style="margin-bottom: 14px;">
+        <div class="scheda-top">
+          <div>
+            <h3>👑 Modalità Presidente</h3>
+            <p class="nota" id="statoPinPresidenteTesto">Protetta da PIN. Inserisci il PIN per sbloccare cassa, gestione soci, quote e uscite.</p>
+          </div>
+          <span id="badgePinPresidente" class="badge badge-no">🔒 Bloccata</span>
+        </div>
+
+        <div id="boxSbloccoPin" class="pin-box">
+          <label for="inputPinPresidente" style="font-size:0.84rem;font-weight:700;">Inserisci PIN Presidente:</label>
+          <div class="pin-row">
+            <input type="password" id="inputPinPresidente" inputmode="numeric" maxlength="12" placeholder="PIN (es. 1234)" onkeydown="if(event.key==='Enter'){event.preventDefault();sbloccaPresidenteConPin();}" />
+            <button type="button" class="btn-verde" onclick="sbloccaPresidenteConPin()">🔓 Sblocca</button>
+          </div>
+          <p class="nota" style="margin-top:6px;">PIN predefinito iniziale: <code>1234</code> (potrai cambiarlo dopo lo sblocco).</p>
+        </div>
+
+        <div id="boxControlliPresidenteSbloccato" class="pin-box nascosto">
+          <div class="scheda-top" style="align-items:center;">
+            <span class="nota">Modalità Presidente sbloccata per questa sessione.</span>
+            <button type="button" class="btn-chiaro" onclick="bloccaPresidente()">🔒 Blocca Presidente</button>
+          </div>
+          <div class="pin-row">
+            <input type="password" id="nuovoPinPresidente" inputmode="numeric" maxlength="12" placeholder="Nuovo PIN (min. 4 cifre/caratteri)" />
+            <button type="button" class="btn-arancio" onclick="cambiaPinPresidente()">💾 Salva nuovo PIN</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pannelloPresidente" class="nascosto">
+        <div class="scheda" style="margin-bottom: 16px;">
+          <div class="scheda-top">
+            <h3>💶 Cassa del Club — Entrate & Uscite</h3>
+            <button type="button" class="btn-verde" onclick="stampaRegistroCassa()">🖨️ Stampa Registro Cassa</button>
+          </div>
+          <div class="cassa-kpi">
+            <div class="kpi-box"><span>Totale Entrate</span><strong id="cassaEntrate" class="cifra-ent">0,00 €</strong></div>
+            <div class="kpi-box"><span>Totale Uscite</span><strong id="cassaUscite" class="cifra-usc">0,00 €</strong></div>
+            <div class="kpi-box"><span>Saldo Cassa</span><strong id="cassaSaldo">0,00 €</strong></div>
+          </div>
+
+          <form onsubmit="aggiungiMovimentoCassa(event)" class="form-griglia" style="margin-bottom: 12px;">
+            <div class="campo">
+              <label for="cTipo">Tipo movimento *</label>
+              <select id="cTipo">
+                <option value="Entrata">Entrata (+)</option>
+                <option value="Uscita">Uscita (-)</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="cImporto">Importo (€) *</label>
+              <input type="number" id="cImporto" step="0.01" min="0.01" required placeholder="Es. 30.00" />
+            </div>
+            <div class="campo">
+              <label for="cData">Data *</label>
+              <input type="date" id="cData" required />
+            </div>
+            <div class="campo">
+              <label for="cCausale">Causale / Descrizione *</label>
+              <input type="text" id="cCausale" required placeholder="Es. Quota socio / Caparra area sosta" />
+            </div>
+            <div class="azioni" style="grid-column: 1 / -1;">
+              <button type="submit" class="btn-verde">Registra Movimento</button>
+            </div>
+          </form>
+
+          <div id="elencoMovimentiCassa" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <div class="scheda" style="margin-bottom: 16px;">
+          <h3 id="titoloFormSocio">➕ Aggiungi Nuovo Socio</h3>
+          <form id="formSocio" onsubmit="salvaSocio(event)" class="form-griglia">
+            <input type="hidden" id="socioModificaId" />
+            <div class="campo"><label for="sNome">Nome e Cognome *</label><input type="text" id="sNome" required placeholder="Es. Marco Rossi" /></div>
+            <div class="campo"><label for="sEmail">Email *</label><input type="email" id="sEmail" required placeholder="Es. marco.rossi@esempio.it" /></div>
+            <div class="campo"><label for="sCodice">Codice accesso socio</label><input type="text" id="sCodice" placeholder="Es. MARCO01 (auto se vuoto)" /></div>
+            <div class="campo"><label for="sTelefono">Telefono *</label><input type="tel" id="sTelefono" required placeholder="Es. 3331234567" /></div>
+            <div class="campo">
+              <label for="sRuolo">Ruolo</label>
+              <select id="sRuolo">
+                <option value="Socio">Socio</option>
+                <option value="Direttivo">Direttivo</option>
+                <option value="Vicepresidente">Vicepresidente</option>
+                <option value="Presidente">Presidente</option>
+              </select>
+            </div>
+            <div class="campo"><label for="sCamper">Modello Camper *</label><input type="text" id="sCamper" required placeholder="Es. Semintegrale Ducato" /></div>
+            <div class="campo"><label for="sTarga">Targa</label><input type="text" id="sTarga" placeholder="Es. EM123AB" /></div>
+            <div class="campo">
+              <label for="sQuota">Quota annuale</label>
+              <select id="sQuota">
+                <option value="Sì">Pagata</option>
+                <option value="No">Da saldare</option>
+              </select>
+            </div>
+            <div class="campo"><label for="sImportoQuota">Importo quota in cassa (€)</label><input type="number" id="sImportoQuota" step="0.01" min="0" value="30.00" /></div>
+            <div class="campo" style="grid-column: 1 / -1;">
+              <label>Dimensioni Camper (in metri)</label>
+              <div class="tre-caselle">
+                <div class="campo"><label for="sLunghezza">Lunghezza (m)</label><input type="number" id="sLunghezza" step="0.01" min="0" max="20" placeholder="Es. 7.20" /></div>
+                <div class="campo"><label for="sLarghezza">Larghezza (m)</label><input type="number" id="sLarghezza" step="0.01" min="0" max="5" placeholder="Es. 2.35" /></div>
+                <div class="campo"><label for="sAltezza">Altezza (m)</label><input type="number" id="sAltezza" step="0.01" min="0" max="6" placeholder="Es. 3.05" /></div>
+              </div>
+            </div>
+            <div class="azioni" style="grid-column: 1 / -1;">
+              <button type="submit" id="btnSalvaSocio" class="btn-verde">Salva Socio</button>
+              <button type="button" id="btnAnnullaModifica" class="btn-chiaro nascosto" onclick="resetFormSocio()">Annulla modifica</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="scheda" style="margin-bottom: 16px;">
+          <div class="scheda-top">
+            <h3>✏️ Gestisci Soci Esistenti</h3>
+            <button type="button" class="btn-chiaro" onclick="stampaListaSoci()">🖨️ Stampa Lista Soci</button>
+          </div>
+          <p class="nota">Clicca su <strong>Modifica</strong> per caricare i dati del socio nel modulo qui sopra e correggerli.</p>
+          <div id="elencoGestioneSoci" style="display:flex;flex-direction:column;gap:8px;margin-top:6px;"></div>
+        </div>
+
+        <div class="scheda">
+          <h3>📅 Nuova Uscita / Raduno</h3>
+          <form onsubmit="aggiungiUscita(event)" class="form-griglia">
+            <div class="campo"><label for="uTitolo">Titolo *</label><input type="text" id="uTitolo" required placeholder="Es. Raduno al Lago" /></div>
+            <div class="campo"><label for="uData">Data *</label><input type="date" id="uData" required /></div>
+            <div class="campo"><label for="uLuogo">Luogo / Area sosta *</label><input type="text" id="uLuogo" required placeholder="Es. Area Camper Peschiera" /></div>
+            <div class="campo" style="grid-column: 1 / -1;"><label for="uNote">Note / Programma dettagliato</label><textarea id="uNote" placeholder="Dettagli dell'uscita, orari, costi, ristorante..."></textarea></div>
+            <div class="campo" style="grid-column: 1 / -1;">
+              <label for="uFile">📎 Allega file programma / locandina (PDF, immagine o testo - opzionale, max 2 MB)</label>
+              <input type="file" id="uFile" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.doc,.docx" />
+            </div>
+            <div class="azioni" style="grid-column: 1 / -1;">
+              <button type="submit" class="btn-arancio">Pubblica Uscita</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="barra-basso">
+    <button type="button" id="nav-uscite" class="attivo" onclick="apriSezione('uscite')"><span>📅</span><span>Uscite</span></button>
+    <button type="button" id="nav-bacheca" onclick="apriSezione('bacheca')"><span>📌</span><span>Bacheca</span></button>
+    <button type="button" id="nav-soci" onclick="apriSezione('soci')"><span>👥</span><span>Soci</span></button>
+    <button type="button" id="nav-presidente" onclick="apriSezione('presidente')"><span>👑</span><span>Presidente</span></button>
+  </nav>
+
+  <script>
+    const CHIAVE_DATI = "camper_club_cloud_v7";
+    const CHIAVE_CLOUD = "camper_club_supabase_cfg_v1";
+
+    const DATI_INIZIALI = {
+      socioAttivoId: "",
+      autenticato: false,
+      presidenteAttivo: false,
+      pinPresidente: "1234",
+      soci: [
+        { id: "S1", nome: "Paolo Ciaramella", email: "paolo.ciaramella@camperclub.it", codice: "PAOLO01", telefono: "3330001111", ruolo: "Presidente", camper: "Mansardato su Ducato", targa: "EM456KL", lunghezza: "7.15", larghezza: "2.35", altezza: "3.10", quotaPagata: "Sì" },
+        { id: "S2", nome: "Luca Bianchi", email: "luca.bianchi@camperclub.it", codice: "LUCA02", telefono: "3330002222", ruolo: "Vicepresidente", camper: "Semintegrale Roller Team", targa: "FG987MN", lunghezza: "7.40", larghezza: "2.32", altezza: "2.90", quotaPagata: "Sì" },
+        { id: "S3", nome: "Elena Conti", email: "elena.conti@camperclub.it", codice: "ELENA03", telefono: "3330003333", ruolo: "Direttivo", camper: "Camper Puro / Van", targa: "MI321OP", lunghezza: "5.99", larghezza: "2.05", altezza: "2.65", quotaPagata: "No" },
+        { id: "S4", nome: "Matteo Ferri", email: "matteo.ferri@camperclub.it", codice: "MATTEO04", telefono: "3330004444", ruolo: "Socio", camper: "Motorhome su Iveco", targa: "TO741QR", lunghezza: "7.60", larghezza: "2.35", altezza: "2.95", quotaPagata: "Sì" }
+      ],
+      uscite: [
+        { id: "U1", titolo: "Uscita d'Inverno tra i Colli", data: "2026-12-12", luogo: "Area Sosta Colline", note: "Ritrovo nel pomeriggio, grigliata e due passi in compagnia.", fileNome: "", fileTipo: "", fileDataUrl: "", partecipanti: ["S1", "S2"] }
+      ],
+      bacheca: [
+        {
+          id: "B1",
+          titolo: "Benvenuti nella Bacheca del Camper Club Amici!",
+          categoria: "Comunicazione Club",
+          testo: "Qui possiamo condividere avvisi del Direttivo, proposte per i prossimi weekend, consigli su aree sosta e piccoli annunci tra soci.",
+          autoreId: "S1",
+          autoreNome: "Paolo Ciaramella",
+          data: "2026-11-30",
+          inEvidenza: true,
+          fileNome: "",
+          fileTipo: "",
+          fileDataUrl: ""
+        },
+        {
+          id: "B2",
+          titolo: "Controllo guarnizioni e impianto antigelo prima dell'inverno",
+          categoria: "Consigli & Tecnica",
+          testo: "Ricordatevi di svuotare il boiler Truma o lasciare il riscaldamento al minimo quando le temperature scendono sotto zero.",
+          autoreId: "S2",
+          autoreNome: "Luca Bianchi",
+          data: "2026-11-28",
+          inEvidenza: false,
+          fileNome: "",
+          fileTipo: "",
+          fileDataUrl: ""
+        }
+      ],
+      cassa: [
+        { id: "M1", tipo: "Entrata", importo: 90, data: "2026-11-15", causale: "Quote sociali iniziali (3 soci)" },
+        { id: "M2", tipo: "Uscita", importo: 15, data: "2026-11-22", causale: "Stampa volantini e badge raduno" }
+      ]
+    };
+
+    let configCloud = caricaConfigCloud();
+    let cloudSyncInCorso = false;
+    let filtroBachecaAttivo = "Tutte";
+    let dati = caricaDati();
+
+    function clonaIniziali() {
+      return JSON.parse(JSON.stringify(DATI_INIZIALI));
+    }
+
+    function caricaConfigCloud() {
+      try {
+        const raw = window.localStorage ? window.localStorage.getItem(CHIAVE_CLOUD) : null;
+        if (!raw) return { attivo: false, url: "", key: "", stanza: "camper-club-amici" };
+        const p = JSON.parse(raw);
+        return {
+          attivo: Boolean(p && p.attivo && p.url && p.key),
+          url: (p && p.url) ? String(p.url).trim().replace(/\/+$/, "") : "",
+          key: (p && p.key) ? String(p.key).trim() : "",
+          stanza: (p && p.stanza) ? String(p.stanza).trim() : "camper-club-amici"
+        };
+      } catch (e) {
+        return { attivo: false, url: "", key: "", stanza: "camper-club-amici" };
+      }
+    }
+
+    function salvaConfigCloudStore() {
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(CHIAVE_CLOUD, JSON.stringify(configCloud));
+        }
+      } catch (e) {}
+    }
+
+    function toggleConfigCloud() {
+      const box = document.getElementById("pannelloConfigCloud");
+      if (!box) return;
+      const saraVisibile = box.classList.contains("nascosto");
+      box.classList.toggle("nascosto", !saraVisibile);
+      if (saraVisibile) {
+        document.getElementById("sbUrl").value = configCloud.url || "";
+        document.getElementById("sbKey").value = configCloud.key || "";
+        document.getElementById("sbStanza").value = configCloud.stanza || "camper-club-amici";
+      }
+    }
+
+    function aggiornaStatoCloudUI(msgExtra) {
+      const el = document.getElementById("statoCloudTesto");
+      if (!el) return;
+      if (!configCloud.attivo || !configCloud.url || !configCloud.key) {
+        el.innerHTML = msgExtra
+          ? esc(msgExtra)
+          : "Modalità locale attiva. Configura Supabase per sincronizzare soci, uscite, bacheca, allegati e cassa tra tutti i telefoni.";
+        return;
+      }
+      const ora = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      el.innerHTML = `Connesso a Supabase (club: <strong>${esc(configCloud.stanza)}</strong>) • Ultimo controllo: <strong>${esc(ora)}</strong>${msgExtra ? " — " + esc(msgExtra) : ""}`;
+    }
+
+    function normalizzaDati(parsed) {
+      if (!parsed || !Array.isArray(parsed.soci) || !Array.isArray(parsed.uscite)) {
+        return clonaIniziali();
+      }
+      if (!Array.isArray(parsed.bacheca)) parsed.bacheca = clonaIniziali().bacheca;
+      if (!Array.isArray(parsed.cassa)) parsed.cassa = [];
+      if (typeof parsed.autenticato !== "boolean") parsed.autenticato = false;
+      if (typeof parsed.socioAttivoId !== "string") parsed.socioAttivoId = "";
+      if (typeof parsed.presidenteAttivo !== "boolean") parsed.presidenteAttivo = false;
+      if (!parsed.pinPresidente || typeof parsed.pinPresidente !== "string") parsed.pinPresidente = "1234";
+      return parsed;
+    }
+
+    async function scaricaStatoCloud() {
+      if (!configCloud.attivo || !configCloud.url || !configCloud.key) return null;
+      const endpoint = `${configCloud.url}/rest/v1/club_stato?id=eq.${encodeURIComponent(configCloud.stanza)}&select=payload`;
+      const res = await fetch(endpoint, {
+        method: "GET",
+        headers: {
+          "apikey": configCloud.key,
+          "Authorization": "Bearer " + configCloud.key,
+          "Accept": "application/json"
+        }
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const rows = await res.json();
+      if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
+        return rows[0].payload;
+      }
+      return null;
+    }
+
+    async function inviaStatoCloud(statoDaSalvare) {
+      if (!configCloud.attivo || !configCloud.url || !configCloud.key) return false;
+      const endpoint = `${configCloud.url}/rest/v1/club_stato?on_conflict=id`;
+      const payloadCondiviso = {
+        id: configCloud.stanza,
+        payload: {
+          soci: statoDaSalvare.soci,
+          uscite: statoDaSalvare.uscite,
+          bacheca: statoDaSalvare.bacheca,
+          cassa: statoDaSalvare.cassa,
+          updatedAt: new Date().toISOString()
+        }
+      };
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "apikey": configCloud.key,
+          "Authorization": "Bearer " + configCloud.key,
+          "Content-Type": "application/json",
+          "Prefer": "resolution=merge-duplicates,return=minimal"
+        },
+        body: JSON.stringify(payloadCondiviso)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return true;
+    }
+
+    async function salvaConfigCloud() {
+      const url = document.getElementById("sbUrl").value.trim().replace(/\/+$/, "");
+      const key = document.getElementById("sbKey").value.trim();
+      const stanza = document.getElementById("sbStanza").value.trim() || "camper-club-amici";
+
+      if (!url || !key) {
+        mostraEsito("Inserisci sia Supabase Project URL che Anon Key.", true);
+        return;
+      }
+
+      configCloud = { attivo: true, url, key, stanza };
+      salvaConfigCloudStore();
+      aggiornaStatoCloudUI("Verifica connessione...");
+
+      try {
+        const remoto = await scaricaStatoCloud();
+        if (remoto && Array.isArray(remoto.soci)) {
+          const socioCorrente = dati.socioAttivoId;
+          const authCorrente = dati.autenticato;
+          const presCorrente = dati.presidenteAttivo;
+          dati = normalizzaDati({
+            ...remoto,
+            socioAttivoId: socioCorrente,
+            autenticato: authCorrente,
+            presidenteAttivo: presCorrente
+          });
+          salvaDatiLocale();
+          aggiornaTutto();
+          aggiornaStatoCloudUI("Dati condivisi scaricati");
+          mostraEsito("Collegato a Supabase: dati condivisi del club caricati.", false);
+        } else {
+          await inviaStatoCloud(dati);
+          aggiornaStatoCloudUI("Spazio club inizializzato sul Cloud");
+          mostraEsito("Collegato a Supabase e dati iniziali salvati online.", false);
+        }
+      } catch (err) {
+        aggiornaStatoCloudUI("Errore connessione Cloud");
+        mostraEsito("Impossibile collegarsi a Supabase: verifica URL, Chiave e tabella 'club_stato'.", true);
+      }
+    }
+
+    function disattivaCloud() {
+      configCloud.attivo = false;
+      salvaConfigCloudStore();
+      aggiornaStatoCloudUI("Modalità solo locale attiva.");
+      mostraEsito("Sincronizzazione cloud disattivata.", false);
+    }
+
+    async function caricaStatoLocaleSuCloud() {
+      if (!configCloud.url || !configCloud.key) {
+        mostraEsito("Inserisci prima URL e Chiave Supabase.", true);
+        return;
+      }
+      configCloud.attivo = true;
+      salvaConfigCloudStore();
+      try {
+        await inviaStatoCloud(dati);
+        aggiornaStatoCloudUI("Dati locali caricati sul Cloud");
+        mostraEsito("Dati del club inviati con successo su Supabase.", false);
+      } catch (err) {
+        mostraEsito("Errore invio al Cloud: verifica che la tabella 'club_stato' esista su Supabase.", true);
+      }
+    }
+
+    async function sincronizzaOraCloud() {
+      if (!configCloud.attivo) {
+        toggleConfigCloud();
+        mostraEsito("Configura prima URL e Chiave Supabase per sincronizzare online.", true);
+        return;
+      }
+      if (cloudSyncInCorso) return;
+      cloudSyncInCorso = true;
+      try {
+        const remoto = await scaricaStatoCloud();
+        if (remoto && Array.isArray(remoto.soci)) {
+          const socioCorrente = dati.socioAttivoId;
+          const authCorrente = dati.autenticato;
+          const presCorrente = dati.presidenteAttivo;
+          dati = normalizzaDati({
+            ...remoto,
+            socioAttivoId: socioCorrente,
+            autenticato: authCorrente,
+            presidenteAttivo: presCorrente
+          });
+          salvaDatiLocale();
+          aggiornaTutto();
+          aggiornaStatoCloudUI("Aggiornato dal Cloud");
+          mostraEsito("Dati sincronizzati con il Cloud del club.", false);
+        } else {
+          await inviaStatoCloud(dati);
+          aggiornaStatoCloudUI("Inizializzato sul Cloud");
+          mostraEsito("Spazio club inizializzato su Supabase.", false);
+        }
+      } catch (err) {
+        aggiornaStatoCloudUI("Offline o errore connessione Cloud");
+        mostraEsito("Impossibile raggiungere il Cloud al momento: dati locali disponibili.", true);
+      } finally {
+        cloudSyncInCorso = false;
+      }
+    }
+
+    function caricaDati() {
+      try {
+        const salvati = window.localStorage ? window.localStorage.getItem(CHIAVE_DATI) : null;
+        if (!salvati) return clonaIniziali();
+        return normalizzaDati(JSON.parse(salvati));
+      } catch (e) {
+        return clonaIniziali();
+      }
+    }
+
+    function salvaDatiLocale() {
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(CHIAVE_DATI, JSON.stringify(dati));
+        }
+        return true;
+      } catch (e) {
+        mostraEsito("Spazio memoria browser esaurito (file allegato troppo grande).", true);
+        return false;
+      }
+    }
+
+    function salvaDati() {
+      const okLocale = salvaDatiLocale();
+      if (okLocale && configCloud.attivo) {
+        inviaStatoCloud(dati)
+          .then(() => aggiornaStatoCloudUI("Salvato anche sul Cloud"))
+          .catch(() => aggiornaStatoCloudUI("Salvato in locale (in attesa di rete Cloud)"));
+      }
+      return okLocale;
+    }
+
+    function mostraEsito(testo, errore) {
+      const box = document.getElementById("messaggioEsito");
+      box.textContent = testo;
+      box.className = "avviso-esito " + (errore ? "esito-err" : "esito-ok");
+    }
+
+    function ripristinaDati() {
+      dati = clonaIniziali();
+      salvaDati();
+      aggiornaTutto();
+      mostraEsito("Dati di esempio ripristinati.", false);
+    }
+
+    function apriSezione(nome) {
+      ["uscite", "bacheca", "soci", "presidente"].forEach(sez => {
+        document.getElementById("sez-" + sez).classList.toggle("nascosto", sez !== nome);
+        document.getElementById("nav-" + sez).classList.toggle("attivo", sez === nome);
+      });
+      aggiornaTutto();
+    }
+
+    function sbloccaPresidenteConPin() {
+      const input = document.getElementById("inputPinPresidente");
+      const inserito = (input ? input.value : "").trim();
+      const pinCorretto = String(dati.pinPresidente || "1234").trim();
+      if (!inserito) {
+        mostraEsito("Inserisci il PIN del Presidente.", true);
+        return;
+      }
+      if (inserito !== pinCorretto) {
+        mostraEsito("PIN errato. Riprova.", true);
+        if (input) {
+          input.value = "";
+          input.focus();
+        }
+        return;
+      }
+      dati.presidenteAttivo = true;
+      if (input) input.value = "";
+      salvaDatiLocale();
+      aggiornaTutto();
+      mostraEsito("Modalità Presidente sbloccata.", false);
+    }
+
+    function bloccaPresidente() {
+      dati.presidenteAttivo = false;
+      const nuovoInput = document.getElementById("nuovoPinPresidente");
+      if (nuovoInput) nuovoInput.value = "";
+      salvaDatiLocale();
+      aggiornaTutto();
+      mostraEsito("Modalità Presidente bloccata.", false);
+    }
+
+    function cambiaPinPresidente() {
+      if (!dati.presidenteAttivo) {
+        mostraEsito("Sblocca prima la modalità Presidente.", true);
+        return;
+      }
+      const nuovoInput = document.getElementById("nuovoPinPresidente");
+      const nuovoPin = (nuovoInput ? nuovoInput.value : "").trim();
+      if (nuovoPin.length < 4) {
+        mostraEsito("Il nuovo PIN deve avere almeno 4 caratteri.", true);
+        return;
+      }
+      dati.pinPresidente = nuovoPin;
+      if (nuovoInput) nuovoInput.value = "";
+      salvaDati();
+      mostraEsito("Nuovo PIN Presidente salvato.", false);
+    }
+
+    function cambiaSocioAttivo(id) {
+      dati.socioAttivoId = id;
+      if (!id) dati.autenticato = false;
+      salvaDatiLocale();
+      aggiornaTutto();
+    }
+
+    function accediSocio() {
+      const cred = document.getElementById("inputCredenziale").value.trim().toLowerCase();
+      const selId = document.getElementById("selettoreSocio").value;
+      let socioTrovato = null;
+      if (cred) {
+        socioTrovato = dati.soci.find(s =>
+          (s.email && s.email.trim().toLowerCase() === cred) ||
+          (s.codice && s.codice.trim().toLowerCase() === cred)
+        );
+        if (!socioTrovato) {
+          mostraEsito("Nessun socio trovato con questa email o codice accesso.", true);
+          return;
+        }
+        if (selId && selId !== socioTrovato.id) {
+          mostraEsito(`Email/codice corrisponde a ${socioTrovato.nome}, non al socio selezionato.`, true);
+          return;
+        }
+      } else if (selId) {
+        socioTrovato = dati.soci.find(s => s.id === selId);
+      }
+      if (!socioTrovato) {
+        mostraEsito("Seleziona un socio oppure inserisci email o codice accesso.", true);
+        return;
+      }
+      dati.socioAttivoId = socioTrovato.id;
+      dati.autenticato = true;
+      document.getElementById("inputCredenziale").value = "";
+      salvaDatiLocale();
+      aggiornaTutto();
+      mostraEsito(`Accesso effettuato come ${socioTrovato.nome} (${socioTrovato.ruolo || "Socio"}).`, false);
+    }
+
+    function esciSocio() {
+      dati.autenticato = false;
+      dati.socioAttivoId = "";
+      salvaDatiLocale();
+      aggiornaTutto();
+      mostraEsito("Sei uscito dalla sessione socio.", false);
+    }
+
+    function formattaEuro(val) {
+      const num = Number(val || 0);
+      return num.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+    }
+
+    function formattaMisure(s) {
+      const l = s.lunghezza ? `${s.lunghezza} m` : "—";
+      const w = s.larghezza ? `${s.larghezza} m` : "—";
+      const h = s.altezza ? `${s.altezza} m` : "—";
+      return `L: <strong>${esc(l)}</strong> • Largh: <strong>${esc(w)}</strong> • Alt: <strong>${esc(h)}</strong>`;
+    }
+
+    function badgeRuolo(ruolo) {
+      if (ruolo === "Presidente") return `<span class="badge badge-pres">👑 Presidente</span>`;
+      if (ruolo === "Vicepresidente") return `<span class="badge badge-pres">Vicepresidente</span>`;
+      if (ruolo === "Direttivo") return `<span class="badge badge-dir">Direttivo</span>`;
+      return `<span class="badge badge-ok">Socio</span>`;
+    }
+
+    function aggiornaTutto() {
+      if (dati.socioAttivoId && !dati.soci.some(s => s.id === dati.socioAttivoId)) {
+        dati.socioAttivoId = "";
+        dati.autenticato = false;
+      }
+      const sel = document.getElementById("selettoreSocio");
+      sel.innerHTML =
+        `<option value="">— Seleziona socio —</option>` +
+        dati.soci.map(s => `<option value="${esc(s.id)}" ${s.id === dati.socioAttivoId ? "selected" : ""}>${esc(s.nome)}</option>`).join("");
+
+      const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+      const badgeSess = document.getElementById("badgeSessione");
+      const titSess = document.getElementById("statoAutenticazioneTitolo");
+      const descSess = document.getElementById("statoAutenticazioneDescr");
+
+      if (attivo) {
+        document.getElementById("utenteAttivoTesto").textContent = `Autenticato: ${attivo.nome} (${attivo.ruolo || "Socio"}) • ${attivo.camper}`;
+        badgeSess.textContent = `Autenticato: ${attivo.nome}`;
+        badgeSess.className = "badge badge-ok";
+        titSess.textContent = `🔐 Sessione Attiva — ${attivo.nome}`;
+        descSess.innerHTML = `Email registrata: <strong>${esc(attivo.email || "—")}</strong> • Codice socio: <strong>${esc(attivo.codice || "—")}</strong>. Puoi scrivere in bacheca e confermare le uscite.`;
+      } else {
+        document.getElementById("utenteAttivoTesto").textContent = "Modalità consultazione (non autenticato)";
+        badgeSess.textContent = "Non autenticato";
+        badgeSess.className = "badge badge-no";
+        titSess.textContent = "🔐 Autenticazione Socio";
+        descSess.innerHTML = "Seleziona il tuo nome in alto oppure inserisci la tua <strong>email</strong> o il tuo <strong>codice socio</strong> (es. <code>PAOLO01</code>) e clicca <strong>Accedi</strong> per scrivere in bacheca e confermare le uscite.";
+      }
+
+      const isPres = Boolean(dati.presidenteAttivo);
+      const badgePin = document.getElementById("badgePinPresidente");
+      const boxSblocco = document.getElementById("boxSbloccoPin");
+      const boxControlli = document.getElementById("boxControlliPresidenteSbloccato");
+      const statoPinTxt = document.getElementById("statoPinPresidenteTesto");
+
+      if (badgePin) {
+        badgePin.textContent = isPres ? "🔓 Sbloccata" : "🔒 Bloccata";
+        badgePin.className = isPres ? "badge badge-ok" : "badge badge-no";
+      }
+      if (boxSblocco) boxSblocco.classList.toggle("nascosto", isPres);
+      if (boxControlli) boxControlli.classList.toggle("nascosto", !isPres);
+      if (statoPinTxt) {
+        statoPinTxt.textContent = isPres
+          ? "Accesso Presidente attivo: puoi gestire cassa, soci, quote, avvisi in evidenza e uscite."
+          : "Protetta da PIN. Inserisci il PIN per sbloccare cassa, gestione soci, quote e uscite.";
+      }
+      document.getElementById("pannelloPresidente").classList.toggle("nascosto", !isPres);
+
+      const boxPin = document.getElementById("boxPinPresidente");
+      if (boxPin) boxPin.classList.toggle("nascosto", !isPres);
+
+      const infoBach = document.getElementById("infoAutoreBacheca");
+      if (infoBach) {
+        infoBach.innerHTML = attivo
+          ? `Pubblicherai come <strong>${esc(attivo.nome)}</strong> (${esc(attivo.ruolo || "Socio")}).`
+          : `Effettua prima l'<strong>accesso socio</strong> in alto per pubblicare nuovi messaggi in bacheca.`;
+      }
+
+      renderUscite(isPres, attivo);
+      renderBacheca(isPres, attivo);
+      renderSoci(isPres);
+      if (isPres) {
+        renderCassa();
+        renderGestioneSoci();
+      }
+    }
+
+    // --- BACHECA DEL CLUB ---
+    function impostaFiltroBacheca(categoria, btnEl) {
+      filtroBachecaAttivo = categoria;
+      document.querySelectorAll("#filtriBacheca button").forEach(b => b.classList.remove("filtro-attivo"));
+      if (btnEl) btnEl.classList.add("filtro-attivo");
+      const isPres = Boolean(dati.presidenteAttivo);
+      const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+      renderBacheca(isPres, attivo);
+    }
+
+    function renderBacheca(isPres, socioAutenticato) {
+      const box = document.getElementById("listaBacheca");
+      if (!box) return;
+      const tutti = Array.isArray(dati.bacheca) ? dati.bacheca : [];
+      const filtrati = filtroBachecaAttivo === "Tutte"
+        ? tutti
+        : tutti.filter(p => p.categoria === filtroBachecaAttivo);
+
+      // Ordina prima quelli in evidenza (pinnati)
+      const ordinati = [...filtrati].sort((a, b) => (b.inEvidenza ? 1 : 0) - (a.inEvidenza ? 1 : 0));
+      document.getElementById("conteggioBacheca").textContent = `${ordinati.length} messaggi`;
+
+      if (ordinati.length === 0) {
+        box.innerHTML = `<div class="scheda"><p class="nota">Nessun messaggio in bacheca per questa categoria.</p></div>`;
+        return;
+      }
+
+      const idAttivo = socioAutenticato ? socioAutenticato.id : "";
+
+      box.innerHTML = ordinati.map(p => {
+        const puoEliminare = isPres || (idAttivo && p.autoreId === idAttivo);
+        const allegatoBlocco = p.fileDataUrl
+          ? `<div class="allegato-box"><span>📎 <strong>${esc(p.fileNome || "Allegato")}</strong></span><button type="button" class="btn-chiaro" onclick="apriAllegatoGenerico('${esc(p.id)}', 'bacheca')">Apri / Stampa file</button></div>`
+          : "";
+
+        return `
+          <div class="scheda ${p.inEvidenza ? "scheda-evidenza" : ""}">
+            <div class="scheda-top">
+              <div>
+                <h3>${esc(p.titolo)}</h3>
+                <p class="nota">👤 <strong>${esc(p.autoreNome || "Socio")}</strong> • 📅 ${esc(formattaData(p.data))}</p>
+              </div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                ${p.inEvidenza ? `<span class="badge badge-pin">📌 In evidenza</span>` : ""}
+                <span class="badge badge-dir">${esc(p.categoria || "Comunicazione")}</span>
+              </div>
+            </div>
+            <p style="font-size:0.92rem;white-space:pre-line;">${esc(p.testo)}</p>
+            ${allegatoBlocco}
+            <div class="azioni">
+              ${isPres ? `<button type="button" class="btn-chiaro" onclick="toggleEvidenzaBacheca('${esc(p.id)}')">${p.inEvidenza ? "Rimuovi evidenza" : "📌 Fissa in alto"}</button>` : ""}
+              ${puoEliminare ? `<button type="button" class="btn-rosso" onclick="eliminaPostBacheca('${esc(p.id)}')">Elimina</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function aggiungiPostBacheca(e) {
+      e.preventDefault();
+      if (!dati.autenticato || !dati.socioAttivoId) {
+        mostraEsito("Effettua prima l'accesso come socio in alto per pubblicare un avviso in bacheca.", true);
+        return;
+      }
+      const autore = dati.soci.find(s => s.id === dati.socioAttivoId);
+      if (!autore) return;
+
+      const titolo = document.getElementById("bTitolo").value.trim();
+      const categoria = document.getElementById("bCategoria").value;
+      const testo = document.getElementById("bTesto").value.trim();
+      const inEvidenza = Boolean(dati.presidenteAttivo && document.getElementById("bInEvidenza").value === "Sì");
+      const fileInput = document.getElementById("bFile");
+      const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+
+      const completaPost = (fileNome, fileTipo, fileDataUrl) => {
+        if (!Array.isArray(dati.bacheca)) dati.bacheca = [];
+        dati.bacheca.unshift({
+          id: "B-" + Date.now(),
+          titolo,
+          categoria,
+          testo,
+          autoreId: autore.id,
+          autoreNome: autore.nome,
+          data: new Date().toISOString().slice(0, 10),
+          inEvidenza,
+          fileNome: fileNome || "",
+          fileTipo: fileTipo || "",
+          fileDataUrl: fileDataUrl || ""
+        });
+        if (salvaDati()) {
+          e.target.reset();
+          aggiornaTutto();
+          mostraEsito("Messaggio pubblicato in Bacheca!", false);
+        } else {
+          dati.bacheca.shift();
+        }
+      };
+
+      if (file) {
+        if (file.size > 2.2 * 1024 * 1024) {
+          mostraEsito("Il file supera i 2 MB. Scegli un PDF o un'immagine più leggera.", true);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => completaPost(file.name, file.type, reader.result);
+        reader.onerror = () => mostraEsito("Impossibile leggere il file selezionato.", true);
+        reader.readAsDataURL(file);
+      } else {
+        completaPost("", "", "");
+      }
+    }
+
+    function toggleEvidenzaBacheca(id) {
+      const p = (dati.bacheca || []).find(x => x.id === id);
+      if (!p) return;
+      p.inEvidenza = !p.inEvidenza;
+      salvaDati();
+      aggiornaTutto();
+      mostraEsito(p.inEvidenza ? "Avviso fissato in alto in bacheca." : "Avviso rimosso dall'evidenza.", false);
+    }
+
+    function eliminaPostBacheca(id) {
+      dati.bacheca = (dati.bacheca || []).filter(p => p.id !== id);
+      salvaDati();
+      aggiornaTutto();
+      mostraEsito("Messaggio rimosso dalla bacheca.", false);
+    }
+
+    function stampaBacheca() {
+      const tutti = Array.isArray(dati.bacheca) ? dati.bacheca : [];
+      const ordinati = [...tutti].sort((a, b) => (b.inEvidenza ? 1 : 0) - (a.inEvidenza ? 1 : 0));
+      const blocchi = ordinati.length === 0
+        ? "<p>Nessun avviso pubblicato in bacheca.</p>"
+        : ordinati.map(p => `
+            <div class="scheda-uscita">
+              <h3>${p.inEvidenza ? "📌 " : ""}${esc(p.titolo)}</h3>
+              <p><strong>Categoria:</strong> ${esc(p.categoria)} • <strong>Autore:</strong> ${esc(p.autoreNome)} • <strong>Data:</strong> ${esc(formattaData(p.data))}</p>
+              <p style="margin-top:8px;white-space:pre-line;">${esc(p.testo)}</p>
+              ${p.fileNome ? `<p style="margin-top:6px;">📎 Allegato: ${esc(p.fileNome)}</p>` : ""}
+            </div>
+          `).join("");
+      apriFinestraStampa("Bacheca Avvisi & Comunicazioni", blocchi);
+    }
+
+    function apriFinestraStampa(titoloDocumento, corpoHtml) {
+      const w = window.open("", "_blank");
+      if (!w) {
+        mostraEsito("Consenti i pop-up nel browser per aprire la finestra di stampa.", true);
+        return;
+      }
+      const oggi = new Date().toLocaleDateString("it-IT");
+      w.document.open();
+      w.document.write(`<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>${esc(titoloDocumento)} — Camper Club Amici</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; color: #111; padding: 24px; line-height: 1.45; }
+    .intestazione { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #2b593f; padding-bottom: 10px; margin-bottom: 18px; }
+    .intestazione h1 { font-size: 20px; color: #2b593f; margin: 0; }
+    .intestazione p { font-size: 12px; color: #555; margin: 2px 0 0 0; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; vertical-align: top; }
+    th { background: #eef3ef; font-weight: bold; }
+    .riepilogo { display: flex; gap: 16px; margin-bottom: 14px; }
+    .box-kpi { border: 1px solid #ccc; padding: 10px 14px; border-radius: 6px; min-width: 140px; }
+    .ent { color: #185c2d; font-weight: bold; }
+    .usc { color: #9b1c1c; font-weight: bold; }
+    .scheda-uscita { border: 1px solid #ccc; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+    .allegato-img { max-width: 100%; max-height: 550px; margin-top: 12px; border: 1px solid #ddd; }
+    .no-print { margin-bottom: 16px; }
+    @media print { .no-print { display: none; } body { padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <button onclick="window.print()" style="padding:8px 14px;background:#2b593f;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">🖨️ Stampa ora</button>
+  </div>
+  <div class="intestazione">
+    <div>
+      <h1>🚐 Camper Club Amici — ${esc(titoloDocumento)}</h1>
+      <p>Documento generato il ${esc(oggi)}</p>
+    </div>
+  </div>
+  ${corpoHtml}
+  <script>window.onload = function() { setTimeout(function(){ window.print(); }, 250); };<\/script>
+</body>
+</html>`);
+      w.document.close();
+    }
+
+    function stampaListaSoci() {
+      const righe = dati.soci.map((s, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${esc(s.nome)}</strong></td>
+          <td>${esc(s.ruolo || "Socio")}</td>
+          <td>${esc(s.email || "—")}</td>
+          <td>${esc(s.telefono)}</td>
+          <td>${esc(s.camper)}</td>
+          <td>${esc(s.targa || "—")}</td>
+          <td>${esc(s.lunghezza || "—")} × ${esc(s.larghezza || "—")} × ${esc(s.altezza || "—")} m</td>
+          <td>${s.quotaPagata === "Sì" ? "Pagata" : "Da saldare"}</td>
+        </tr>
+      `).join("");
+      apriFinestraStampa("Elenco Soci & Camper", `<p>Totale equipaggi iscritti: <strong>${dati.soci.length}</strong></p><table><thead><tr><th>#</th><th>Socio</th><th>Ruolo</th><th>Email</th><th>Telefono</th><th>Camper</th><th>Targa</th><th>Dimensioni (L×La×H)</th><th>Quota</th></tr></thead><tbody>${righe}</tbody></table>`);
+    }
+
+    function stampaRegistroCassa() {
+      const movimenti = Array.isArray(dati.cassa) ? dati.cassa : [];
+      const entrate = movimenti.filter(m => m.tipo === "Entrata").reduce((t, m) => t + Number(m.importo || 0), 0);
+      const uscite = movimenti.filter(m => m.tipo === "Uscita").reduce((t, m) => t + Number(m.importo || 0), 0);
+      const saldo = entrate - uscite;
+      const righe = movimenti.length === 0
+        ? `<tr><td colspan="4">Nessun movimento registrato.</td></tr>`
+        : movimenti.map(m => {
+            const isEnt = m.tipo === "Entrata";
+            return `<tr><td>${esc(formattaData(m.data))}</td><td class="${isEnt ? "ent" : "usc"}">${esc(m.tipo)}</td><td>${esc(m.causale)}</td><td class="${isEnt ? "ent" : "usc"}">${isEnt ? "+" : "-"} ${esc(formattaEuro(m.importo))}</td></tr>`;
+          }).join("");
+      apriFinestraStampa("Registro Entrate & Uscite Cassa", `<div class="riepilogo"><div class="box-kpi"><div>Totale Entrate</div><div class="ent">${esc(formattaEuro(entrate))}</div></div><div class="box-kpi"><div>Totale Uscite</div><div class="usc">${esc(formattaEuro(uscite))}</div></div><div class="box-kpi"><div>Saldo Attuale</div><div class="${saldo < 0 ? "usc" : "ent"}">${esc(formattaEuro(saldo))}</div></div></div><table><thead><tr><th>Data</th><th>Tipo</th><th>Causale / Descrizione</th><th>Importo</th></tr></thead><tbody>${righe}</tbody></table>`);
+    }
+
+    function stampaSingolaUscita(uscitaId) {
+      const u = dati.uscite.find(x => x.id === uscitaId);
+      if (!u) return;
+      const part = Array.isArray(u.partecipanti) ? u.partecipanti : [];
+      const equipaggi = part.map(id => dati.soci.find(s => s.id === id)).filter(Boolean);
+      const listaEquipaggiHtml = equipaggi.length === 0
+        ? "<p>Nessun equipaggio confermato al momento.</p>"
+        : `<table><thead><tr><th>#</th><th>Socio</th><th>Camper</th><th>Dimensioni</th><th>Telefono</th></tr></thead><tbody>${equipaggi.map((s, i) => `<tr><td>${i + 1}</td><td><strong>${esc(s.nome)}</strong></td><td>${esc(s.camper)} (${esc(s.targa || "—")})</td><td>${esc(s.lunghezza || "—")} × ${esc(s.larghezza || "—")} × ${esc(s.altezza || "—")} m</td><td>${esc(s.telefono)}</td></tr>`).join("")}</tbody></table>`;
+      let allegatoHtml = "";
+      if (u.fileDataUrl && u.fileTipo && u.fileTipo.startsWith("image/")) {
+        allegatoHtml = `<h3>Locandina / Allegato (${esc(u.fileNome)})</h3><img class="allegato-img" src="${u.fileDataUrl}" alt="Allegato uscita" />`;
+      } else if (u.fileNome) {
+        allegatoHtml = `<p><strong>File allegato:</strong> ${esc(u.fileNome)}</p>`;
+      }
+      apriFinestraStampa(`Scheda Uscita: ${u.titolo}`, `<div class="scheda-uscita"><h2 style="margin-bottom:6px;">${esc(u.titolo)}</h2><p><strong>Data:</strong> ${esc(formattaData(u.data))} &nbsp;|&nbsp; <strong>Luogo:</strong> ${esc(u.luogo)}</p>${u.note ? `<p style="margin-top:10px;white-space:pre-line;"><strong>Programma / Dettagli:</strong><br/>${esc(u.note)}</p>` : ""}${allegatoHtml}</div><h3>Equipaggi Confermati (${equipaggi.length})</h3>${listaEquipaggiHtml}`);
+    }
+
+    function stampaTutteUscite() {
+      const blocchi = dati.uscite.length === 0
+        ? "<p>Nessuna uscita in programma.</p>"
+        : dati.uscite.map(u => {
+            const part = Array.isArray(u.partecipanti) ? u.partecipanti : [];
+            const nomi = part.map(id => dati.soci.find(s => s.id === id)?.nome).filter(Boolean).join(", ");
+            return `<div class="scheda-uscita"><h3>${esc(u.titolo)}</h3><p><strong>Data:</strong> ${esc(formattaData(u.data))} • <strong>Luogo:</strong> ${esc(u.luogo)}</p>${u.note ? `<p style="margin-top:6px;">${esc(u.note)}</p>` : ""}${u.fileNome ? `<p style="margin-top:4px;">📎 Allegato: ${esc(u.fileNome)}</p>` : ""}<p style="margin-top:6px;"><strong>Equipaggi (${part.length}):</strong> ${esc(nomi || "nessuno")}</p></div>`;
+          }).join("");
+      apriFinestraStampa("Calendario Uscite & Raduni", blocchi);
+    }
+
+    function apriAllegatoGenerico(itemId, sezione) {
+      const lista = sezione === "bacheca" ? (dati.bacheca || []) : (dati.uscite || []);
+      const item = lista.find(x => x.id === itemId);
+      if (!item || !item.fileDataUrl) return;
+      const w = window.open("", "_blank");
+      if (!w) {
+        mostraEsito("Consenti i pop-up nel browser per visualizzare l'allegato.", true);
+        return;
+      }
+      w.document.open();
+      w.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8" /><title>${esc(item.fileNome || "Allegato")}</title><style>body{margin:0;padding:12px;font-family:sans-serif;background:#222;color:#fff;} .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;} button,a{padding:7px 12px;border-radius:6px;border:none;font-weight:bold;cursor:pointer;text-decoration:none;} @media print{.bar{display:none;}body{background:#fff;padding:0;}}</style></head><body><div class="bar"><span>📎 ${esc(item.fileNome || "Allegato")}</span><div style="display:flex;gap:8px;"><a href="${item.fileDataUrl}" download="${esc(item.fileNome || "allegato")}" style="background:#fff;color:#111;">⬇️ Scarica</a><button onclick="window.print()" style="background:#2b593f;color:#fff;">🖨️ Stampa</button></div></div><iframe src="${item.fileDataUrl}" style="width:100%;height:88vh;border:none;background:#fff;"></iframe></body></html>`);
+      w.document.close();
+    }
+
+    function registraQuotaInCassa(nomeSocio, importoQuota) {
+      const val = Number(importoQuota);
+      if (isNaN(val) || val <= 0) return false;
+      dati.cassa.unshift({
+        id: "M-" + Date.now() + "-" + Math.floor(Math.random() * 100),
+        tipo: "Entrata",
+        importo: val,
+        data: new Date().toISOString().slice(0, 10),
+        causale: `Quota socio: ${nomeSocio}`
+      });
+      return true;
+    }
+
+    function renderCassa() {
+      const movimenti = Array.isArray(dati.cassa) ? dati.cassa : [];
+      const entrate = movimenti.filter(m => m.tipo === "Entrata").reduce((tot, m) => tot + Number(m.importo || 0), 0);
+      const uscite = movimenti.filter(m => m.tipo === "Uscita").reduce((tot, m) => tot + Number(m.importo || 0), 0);
+      const saldo = entrate - uscite;
+      document.getElementById("cassaEntrate").textContent = formattaEuro(entrate);
+      document.getElementById("cassaUscite").textContent = formattaEuro(uscite);
+      const saldoEl = document.getElementById("cassaSaldo");
+      saldoEl.textContent = formattaEuro(saldo);
+      saldoEl.className = saldo < 0 ? "cifra-usc" : "cifra-ent";
+
+      const lista = document.getElementById("elencoMovimentiCassa");
+      if (movimenti.length === 0) {
+        lista.innerHTML = `<p class="nota">Nessun movimento registrato in cassa.</p>`;
+        return;
+      }
+      lista.innerHTML = movimenti.map(m => {
+        const isEnt = m.tipo === "Entrata";
+        return `<div class="riga-gestione"><div><span class="badge ${isEnt ? "badge-ok" : "badge-no"}">${esc(m.tipo)}</span><strong>${esc(m.causale)}</strong><span class="nota"> • ${esc(formattaData(m.data))}</span></div><div class="azioni" style="padding-top:0;align-items:center;"><strong class="${isEnt ? "cifra-ent" : "cifra-usc"}">${isEnt ? "+" : "-"} ${esc(formattaEuro(m.importo))}</strong><button type="button" class="btn-rosso" onclick="eliminaMovimentoCassa('${esc(m.id)}')">Elimina</button></div></div>`;
+      }).join("");
+    }
+
+    function aggiungiMovimentoCassa(e) {
+      e.preventDefault();
+      const importoNum = Number(document.getElementById("cImporto").value);
+      if (isNaN(importoNum) || importoNum <= 0) {
+        mostraEsito("Inserisci un importo maggiore di zero.", true);
+        return;
+      }
+      dati.cassa.unshift({
+        id: "M-" + Date.now(),
+        tipo: document.getElementById("cTipo").value,
+        importo: importoNum,
+        data: document.getElementById("cData").value,
+        causale: document.getElementById("cCausale").value.trim()
+      });
+      salvaDati();
+      e.target.reset();
+      aggiornaTutto();
+      mostraEsito("Movimento registrato in cassa.", false);
+    }
+
+    function eliminaMovimentoCassa(id) {
+      dati.cassa = dati.cassa.filter(m => m.id !== id);
+      salvaDati();
+      aggiornaTutto();
+      mostraEsito("Movimento rimosso dalla cassa.", false);
+    }
+
+    function renderUscite(isPres, socioAutenticato) {
+      const box = document.getElementById("listaUscite");
+      document.getElementById("conteggioUscite").textContent = `${dati.uscite.length} uscite`;
+      if (dati.uscite.length === 0) {
+        box.innerHTML = `<div class="scheda"><p class="nota">Nessuna uscita inserita.</p></div>`;
+        return;
+      }
+      const idAttivo = socioAutenticato ? socioAutenticato.id : "";
+      box.innerHTML = dati.uscite.map(u => {
+        const part = Array.isArray(u.partecipanti) ? u.partecipanti : [];
+        const ioPartecipo = idAttivo ? part.includes(idAttivo) : false;
+        const nomiPart = part.map(id => dati.soci.find(s => s.id === id)?.nome).filter(Boolean).join(", ");
+        const allegatoBlocco = u.fileDataUrl
+          ? `<div class="allegato-box"><span>📎 <strong>${esc(u.fileNome || "Programma allegato")}</strong></span><button type="button" class="btn-chiaro" onclick="apriAllegatoGenerico('${esc(u.id)}', 'uscite')">Apri / Stampa file</button></div>`
+          : "";
+        return `<div class="scheda"><div class="scheda-top"><div><h3>${esc(u.titolo)}</h3><p class="nota">📅 ${esc(formattaData(u.data))} • 📍 ${esc(u.luogo)}</p></div><span class="badge ${ioPartecipo ? "badge-ok" : "badge-no"}">${socioAutenticato ? (ioPartecipo ? "Confermato" : "Non confermato") : "Accedi per aderire"}</span></div>${u.note ? `<p style="font-size:0.9rem;white-space:pre-line;">${esc(u.note)}</p>` : ""}${allegatoBlocco}<div class="misure-box">🚐 Equipaggi (${part.length}): <strong>${esc(nomiPart || "nessuno ancora")}</strong></div><div class="azioni"><button type="button" class="btn-verde" onclick="togglePartecipazione('${esc(u.id)}')">${socioAutenticato ? (ioPartecipo ? "Annulla adesione" : "Confermo partecipazione") : "🔒 Accedi per confermare"}</button><button type="button" class="btn-chiaro" onclick="stampaSingolaUscita('${esc(u.id)}')">🖨️ Stampa Scheda</button>${isPres ? `<button type="button" class="btn-rosso" onclick="eliminaUscita('${esc(u.id)}')">Elimina</button>` : ""}</div></div>`;
+      }).join("");
+    }
+
+    function togglePartecipazione(uscitaId) {
+      if (!dati.autenticato || !dati.socioAttivoId) {
+        mostraEsito("Effettua prima l'accesso come socio (seleziona il tuo nome o inserisci email/codice e clicca Accedi).", true);
+        return;
+      }
+      const u = dati.uscite.find(x => x.id === uscitaId);
+      if (!u) return;
+      if (!Array.isArray(u.partecipanti)) u.partecipanti = [];
+      const idx = u.partecipanti.indexOf(dati.socioAttivoId);
+      if (idx >= 0) u.partecipanti.splice(idx, 1);
+      else u.partecipanti.push(dati.socioAttivoId);
+      salvaDati();
+      aggiornaTutto();
+    }
+
+    function aggiungiUscita(e) {
+      e.preventDefault();
+      const titolo = document.getElementById("uTitolo").value.trim();
+      const data = document.getElementById("uData").value;
+      const luogo = document.getElementById("uLuogo").value.trim();
+      const note = document.getElementById("uNote").value.trim();
+      const fileInput = document.getElementById("uFile");
+      const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+
+      const completaInserimento = (fileNome, fileTipo, fileDataUrl) => {
+        const partIniziali = (dati.autenticato && dati.socioAttivoId) ? [dati.socioAttivoId] : [];
+        dati.uscite.unshift({
+          id: "U-" + Date.now(),
+          titolo, data, luogo, note,
+          fileNome: fileNome || "",
+          fileTipo: fileTipo || "",
+          fileDataUrl: fileDataUrl || "",
+          partecipanti: partIniziali
+        });
+        if (salvaDati()) {
+          e.target.reset();
+          aggiornaTutto();
+          mostraEsito(fileNome ? `Uscita pubblicata con allegato "${fileNome}".` : "Nuova uscita pubblicata.", false);
+        } else {
+          dati.uscite.shift();
+        }
+      };
+
+      if (file) {
+        if (file.size > 2.2 * 1024 * 1024) {
+          mostraEsito("Il file supera i 2 MB. Scegli un PDF o un'immagine più leggera.", true);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => completaInserimento(file.name, file.type, reader.result);
+        reader.onerror = () => mostraEsito("Impossibile leggere il file selezionato.", true);
+        reader.readAsDataURL(file);
+      } else {
+        completaInserimento("", "", "");
+      }
+    }
+
+    function eliminaUscita(id) {
+      dati.uscite = dati.uscite.filter(u => u.id !== id);
+      salvaDati();
+      aggiornaTutto();
+      mostraEsito("Uscita eliminata.", false);
+    }
+
+    function renderSoci(isPres) {
+      const box = document.getElementById("listaSoci");
+      document.getElementById("conteggioSoci").textContent = `${dati.soci.length} soci`;
+      box.innerHTML = dati.soci.map(s => {
+        const telPulito = (s.telefono || "").replace(/\D/g, "");
+        const waTel = telPulito.startsWith("39") ? telPulito : "39" + telPulito;
+        return `<div class="scheda"><div class="scheda-top"><div><h3>${esc(s.nome)}</h3><p class="nota">🚐 ${esc(s.camper)} ${s.targa ? `• <strong>${esc(s.targa)}</strong>` : ""}</p></div>${badgeRuolo(s.ruolo)}</div><div class="misure-box">${formattaMisure(s)}</div><div class="nota">✉️ ${esc(s.email || "—")} • 🔑 Cod: <strong>${esc(s.codice || "—")}</strong></div><div class="scheda-top"><span class="nota">📞 ${esc(s.telefono)}</span><span class="badge ${s.quotaPagata === "Sì" ? "badge-ok" : "badge-no"}">${s.quotaPagata === "Sì" ? "Quota OK" : "Quota da saldare"}</span></div><div class="azioni"><a class="link-btn btn-chiaro" href="tel:${esc(telPulito)}">Chiama</a><a class="link-btn btn-verde" href="https://wa.me/${esc(waTel)}" target="_blank" rel="noopener">WhatsApp</a>${isPres ? `<button type="button" class="btn-chiaro" onclick="caricaSocioInForm('${esc(s.id)}')">✏️ Modifica</button>` : ""}</div></div>`;
+      }).join("");
+    }
+
+    function salvaSocio(e) {
+      e.preventDefault();
+      const idModifica = document.getElementById("socioModificaId").value;
+      const quotaNuova = document.getElementById("sQuota").value;
+      const importoQuota = document.getElementById("sImportoQuota").value;
+      const nomeVal = document.getElementById("sNome").value.trim();
+      const codiceInserito = document.getElementById("sCodice").value.trim().toUpperCase();
+      const codiceAuto = nomeVal.replace(/[^A-Za-z]/g, "").slice(0, 6).toUpperCase() + String(Math.floor(10 + Math.random() * 89));
+
+      const record = {
+        id: idModifica || ("S-" + Date.now()),
+        nome: nomeVal,
+        email: document.getElementById("sEmail").value.trim().toLowerCase(),
+        codice: codiceInserito || codiceAuto,
+        telefono: document.getElementById("sTelefono").value.trim(),
+        ruolo: document.getElementById("sRuolo").value,
+        camper: document.getElementById("sCamper").value.trim(),
+        targa: document.getElementById("sTarga").value.trim().toUpperCase(),
+        lunghezza: document.getElementById("sLunghezza").value.trim(),
+        larghezza: document.getElementById("sLarghezza").value.trim(),
+        altezza: document.getElementById("sAltezza").value.trim(),
+        quotaPagata: quotaNuova
+      };
+
+      let aggiuntaCassa = false;
+      if (idModifica) {
+        const idx = dati.soci.findIndex(s => s.id === idModifica);
+        if (idx >= 0) {
+          const quotaPrecedente = dati.soci[idx].quotaPagata;
+          if (!codiceInserito && dati.soci[idx].codice) record.codice = dati.soci[idx].codice;
+          dati.soci[idx] = record;
+          if (quotaPrecedente !== "Sì" && quotaNuova === "Sì") aggiuntaCassa = registraQuotaInCassa(record.nome, importoQuota);
+        }
+        mostraEsito(aggiuntaCassa ? `Socio aggiornato e quota di ${formattaEuro(importoQuota)} aggiunta in cassa.` : "Dati del socio aggiornati.", false);
+      } else {
+        dati.soci.push(record);
+        if (quotaNuova === "Sì") aggiuntaCassa = registraQuotaInCassa(record.nome, importoQuota);
+        mostraEsito(aggiuntaCassa ? `Nuovo socio aggiunto e quota di ${formattaEuro(importoQuota)} aggiunta in cassa.` : "Nuovo socio aggiunto.", false);
+      }
+
+      salvaDati();
+      resetFormSocio();
+      aggiornaTutto();
+    }
+
+    function caricaSocioInForm(id) {
+      const s = dati.soci.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById("socioModificaId").value = s.id;
+      document.getElementById("sNome").value = s.nome || "";
+      document.getElementById("sEmail").value = s.email || "";
+      document.getElementById("sCodice").value = s.codice || "";
+      document.getElementById("sTelefono").value = s.telefono || "";
+      document.getElementById("sRuolo").value = s.ruolo || "Socio";
+      document.getElementById("sCamper").value = s.camper || "";
+      document.getElementById("sTarga").value = s.targa || "";
+      document.getElementById("sLunghezza").value = s.lunghezza || "";
+      document.getElementById("sLarghezza").value = s.larghezza || "";
+      document.getElementById("sAltezza").value = s.altezza || "";
+      document.getElementById("sQuota").value = s.quotaPagata || "Sì";
+      document.getElementById("titoloFormSocio").textContent = "✏️ Modifica Socio: " + (s.nome || "");
+      document.getElementById("btnSalvaSocio").textContent = "Aggiorna Socio";
+      document.getElementById("btnAnnullaModifica").classList.remove("nascosto");
+      apriSezione("presidente");
+      document.getElementById("formSocio").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function resetFormSocio() {
+      document.getElementById("formSocio").reset();
+      document.getElementById("sImportoQuota").value = "30.00";
+      document.getElementById("socioModificaId").value = "";
+      document.getElementById("titoloFormSocio").textContent = "➕ Aggiungi Nuovo Socio";
+      document.getElementById("btnSalvaSocio").textContent = "Salva Socio";
+      document.getElementById("btnAnnullaModifica").classList.add("nascosto");
+    }
+
+    function eliminaSocio(id) {
+      if (dati.soci.length <= 1) {
+        mostraEsito("Deve restare almeno un socio nell'elenco.", true);
+        return;
+      }
+      dati.soci = dati.soci.filter(s => s.id !== id);
+      dati.uscite.forEach(u => {
+        if (Array.isArray(u.partecipanti)) u.partecipanti = u.partecipanti.filter(pid => pid !== id);
+      });
+      if (dati.socioAttivoId === id) {
+        dati.socioAttivoId = "";
+        dati.autenticato = false;
+      }
+      salvaDati();
+      aggiornaTutto();
+      mostraEsito("Socio rimosso.", false);
+    }
+
+    function renderGestioneSoci() {
+      const box = document.getElementById("elencoGestioneSoci");
+      box.innerHTML = dati.soci.map(s => `<div class="riga-gestione"><div><strong>${esc(s.nome)}</strong><span class="nota"> • ${esc(s.ruolo || "Socio")} • ${esc(s.email || "—")} • ${esc(s.camper)} (${s.lunghezza || "—"}m × ${s.larghezza || "—"}m × ${s.altezza || "—"}m)</span></div><div class="azioni" style="padding-top:0;"><button type="button" class="btn-chiaro" onclick="caricaSocioInForm('${esc(s.id)}')">✏️ Modifica</button><button type="button" class="btn-rosso" onclick="eliminaSocio('${esc(s.id)}')">Elimina</button></div></div>`).join("");
+    }
+
+    function formattaData(iso) {
+      if (!iso) return "";
+      const p = iso.split("-");
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+    }
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("btnInstallaPwa");
+      if (btn) btn.classList.remove("nascosto");
+    });
+
+    function avviaInstallazionePwa() {
+      if (!deferredInstallPrompt) {
+        mostraEsito("Usa il menu del browser (Installa app su Android o Condividi → Aggiungi alla Home su iOS).", false);
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(() => {
+        deferredInstallPrompt = null;
+        const btn = document.getElementById("btnInstallaPwa");
+        if (btn) btn.classList.add("nascosto");
+      });
+    }
+
+    function nascondiBannerInstallazione() {
+      const box = document.getElementById("boxInstallazioneApp");
+      if (box) box.classList.add("nascosto");
+    }
+
+    window.addEventListener("appinstalled", () => {
+      nascondiBannerInstallazione();
+      mostraEsito("App Camper Club Amici installata sul dispositivo.", false);
+    });
+
+    if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+
+    aggiornaTutto();
+    aggiornaStatoCloudUI();
+    if (configCloud.attivo) {
+      sincronizzaOraCloud();
+    }
+  </script>
+</body>
+</html>
