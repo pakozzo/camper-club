@@ -1,10 +1,8 @@
-const CACHE_NAME = "camper-club-amici-cloud-v18";
+const CACHE_NAME = "camper-club-amici-cloud-v19";
 const ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json",
-  "./icons/icon-192.svg",
-  "./icons/icon-512.svg"
+  "./manifest.json"
 ];
 
 self.addEventListener("install", (event) => {
@@ -26,12 +24,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      return cached || fetch(event.request).then((resp) => {
-        const clone = resp.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        return resp;
-      }).catch(() => caches.match("./index.html"));
-    })
+    fetch(event.request).then((resp) => {
+      const clone = resp.clone();
+      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+      return resp;
+    }).catch(() => caches.match(event.request).then((cached) => cached || caches.match("./index.html")))
   );
 });

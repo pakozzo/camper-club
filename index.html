@@ -9,8 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CamperClub" />
-  <link rel="apple-touch-icon" href="icons/icon-192.svg" />
-  <title>Camper Club Amici</title>
+    <title>Camper Club Amici</title>
   <style>
     :root {
       --verde: #2b593f;
@@ -675,7 +674,13 @@
   </nav>
 
   <script>
-    const CHIAVE_DATI = "camper_club_cloud_v18";
+    window.addEventListener("error", function(ev) {
+      var el = document.getElementById("utenteAttivoTesto");
+      if (el && el.textContent === "Caricamento...") {
+        el.textContent = "Errore script: " + (ev && ev.message ? ev.message : "controlla URL/Chiave");
+      }
+    });
+    const CHIAVE_DATI = "camper_club_cloud_v19";
     const CHIAVE_CLOUD = "camper_club_supabase_cfg_v1";
 
     const DATI_INIZIALI = {
@@ -719,8 +724,8 @@
     // =========================================================================
     const CLOUD_PREDEFINITO = {
       attivo: true,
-      url: "https://ewdlzwnfpguwzwnqjdgm.supabase.co",
-      key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV3ZGx6d25mcGd1d3p3bnFqZGdtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDk0MDYsImV4cCI6MjExMTYyNTQwNn0.oXG0VWB8d9R_0K9vKKNhY1x0Mo6hYXP80QmFyli6mrI",
+      url: "https://INSERISCI_QUI_IL_TUO_PROJECT_URL.supabase.co",
+      key: "INSERISCI_QUI_LA_TUA_ANON_KEY",
       stanza: "camper-club-amici"
     };
 
@@ -739,7 +744,7 @@
         ? { ...CLOUD_PREDEFINITO, url: CLOUD_PREDEFINITO.url.trim().replace(/\/+$/, ""), key: CLOUD_PREDEFINITO.key.trim() }
         : { attivo: false, url: "", key: "", stanza: CLOUD_PREDEFINITO.stanza || "camper-club-amici" };
       try {
-        const raw = window.localStorage ? window.localStorage.getItem(CHIAVE_CLOUD) : null;
+        const raw = leggiStorage(CHIAVE_CLOUD);
         if (!raw) return fallback;
         const p = JSON.parse(raw);
         if (!p || !p.url || !p.key) return fallback;
@@ -756,9 +761,7 @@
 
     function salvaConfigCloudStore() {
       try {
-        if (window.localStorage) {
-          window.localStorage.setItem(CHIAVE_CLOUD, JSON.stringify(configCloud));
-        }
+        scriviStorage(CHIAVE_CLOUD, JSON.stringify(configCloud));
       } catch (e) {}
     }
 
@@ -956,7 +959,7 @@
 
     function caricaDati() {
       try {
-        const salvati = window.localStorage ? window.localStorage.getItem(CHIAVE_DATI) : null;
+        const salvati = leggiStorage(CHIAVE_DATI);
         if (!salvati) return clonaIniziali();
         return normalizzaDati(JSON.parse(salvati));
       } catch (e) {
@@ -966,10 +969,7 @@
 
     function salvaDatiLocale() {
       try {
-        if (window.localStorage) {
-          window.localStorage.setItem(CHIAVE_DATI, JSON.stringify(dati));
-        }
-        return true;
+        return scriviStorage(CHIAVE_DATI, JSON.stringify(dati)) || true;
       } catch (e) {
         mostraEsito("Spazio memoria browser esaurito (file allegato troppo grande).", true);
         return false;
@@ -1108,12 +1108,25 @@
 
     const CHIAVE_PRIVACY = "camper_club_privacy_accettata_v1";
 
-    function isPrivacyAccettata() {
+    function leggiStorage(chiave) {
       try {
-        return window.localStorage && window.localStorage.getItem(CHIAVE_PRIVACY) === "1";
+        return window.localStorage.getItem(chiave);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function scriviStorage(chiave, valore) {
+      try {
+        window.localStorage.setItem(chiave, valore);
+        return true;
       } catch (e) {
         return false;
       }
+    }
+
+    function isPrivacyAccettata() {
+      return leggiStorage(CHIAVE_PRIVACY) === "1";
     }
 
     function verificaPrivacyObbligatoria() {
@@ -1151,7 +1164,7 @@
         return;
       }
       try {
-        if (window.localStorage) window.localStorage.setItem(CHIAVE_PRIVACY, "1");
+        scriviStorage(CHIAVE_PRIVACY, "1");
       } catch (e) {}
       if (err) err.classList.add("nascosto");
       verificaPrivacyObbligatoria();
@@ -1960,16 +1973,21 @@
       });
     }
 
-    verificaPrivacyObbligatoria();
-    aggiornaTutto();
-    aggiornaStatoCloudUI();
-    if (configCloud.attivo) {
-      sincronizzaOraCloud();
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && configCloud.attivo) {
-          sincronizzaOraCloud();
-        }
-      });
+    try {
+      verificaPrivacyObbligatoria();
+      aggiornaTutto();
+      aggiornaStatoCloudUI();
+      if (configCloud.attivo) {
+        sincronizzaOraCloud();
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible" && configCloud.attivo) {
+            sincronizzaOraCloud();
+          }
+        });
+      }
+    } catch (errBoot) {
+      const pTop = document.getElementById("utenteAttivoTesto");
+      if (pTop) pTop.textContent = "Errore avvio: " + (errBoot && errBoot.message ? errBoot.message : errBoot);
     }
   </script>
 </body>
