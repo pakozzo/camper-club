@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CamperClub" />
   <link rel="apple-touch-icon" href="icons/icon-192.svg" />
-  <title>Camper Club Amici</title>
+  <title>Camper Club Piave-Isonzo</title>
   <style>
     :root {
       --verde: #2b593f;
@@ -323,7 +323,7 @@
     <section id="boxInstallazioneApp" class="scheda" style="margin-bottom: 16px; border-left: 4px solid var(--arancio);">
       <div class="scheda-top">
         <div>
-          <h3>📲 Installa Camper Club Amici su Android e iPhone</h3>
+          <h3>📲 Installa Camper Club Piave-Isonzo su Android e iPhone</h3>
           <p class="nota">
             Su <strong>Android (Chrome)</strong>: tocca <strong>Installa App</strong> o i tre puntini in alto → <em>Installa app</em>.
             Su <strong>iPhone / iPad (Safari)</strong>: tocca il pulsante <strong>Condividi</strong> → <em>Aggiungi alla schermata Home</em>.
@@ -336,7 +336,7 @@
       </div>
     </section>
 
-    <section class="scheda" style="margin-bottom: 16px; border-left: 4px solid var(--verde);">
+    <section id="boxCloudSync" class="scheda nascosto" style="margin-bottom: 16px; border-left: 4px solid var(--verde);">
       <div class="scheda-top">
         <div>
           <h3>☁️ Sincronizzazione Club Online (Supabase)</h3>
@@ -529,7 +529,7 @@
             </div>
             <div class="campo">
               <label for="cImporto">Importo (€) *</label>
-              <input type="number" id="cImporto" step="0.01" min="0.01" required placeholder="Es. 30.00" />
+              <input type="number" id="cImporto" step="0.01" min="0.01" required placeholder="Es. 40.00" />
             </div>
             <div class="campo">
               <label for="cData">Data *</label>
@@ -639,7 +639,7 @@
   </nav>
 
   <script>
-    const CHIAVE_DATI = "camper_club_cloud_v10";
+    const CHIAVE_DATI = "camper_club_cloud_v14";
     const CHIAVE_CLOUD = "camper_club_supabase_cfg_v1";
 
     const DATI_INIZIALI = {
@@ -648,13 +648,16 @@
       presidenteAttivo: false,
       pinPresidente: "1234",
       soci: [
-        { id: "S1", nome: "Pasquale Ciaramella", email: "", codice: "PASQUALE01", telefono: "", ruolo: "Presidente", camper: "Da inserire", targa: "", lunghezza: "", larghezza: "", altezza: "", quotaPagata: "Sì" }
+        { id: "S1", nome: "Pasquale Ciaramella", email: "", codice: "PASQUALE01", telefono: "", ruolo: "Direttivo", camper: "Da inserire", targa: "", lunghezza: "", larghezza: "", altezza: "", quotaPagata: "Sì" }
+		{ id: "S2", nome: "Giovanni Lo Cascio", email: "", codice: "Giovanni01", telefono: "", ruolo: "Presidente", camper: "Da inserire", targa: "", lunghezza: "", larghezza: "", altezza: "", quotaPagata: "Sì" }
+		{ id: "S3", nome: "Tano", email: "", codice: "Tano01", telefono: "", ruolo: "Direttivo", camper: "Da inserire", targa: "", lunghezza: "", larghezza: "", altezza: "", quotaPagata: "Sì" }
+		{ id: "S4", nome: "Gaspare Ferro", email: "", codice: "Gaspare01", telefono: "", ruolo: "Socio", camper: "Da inserire", targa: "", lunghezza: "", larghezza: "", altezza: "", quotaPagata: "Sì" }
       ],
       uscite: [],
       bacheca: [
         {
           id: "B1",
-          titolo: "Benvenuti nella Bacheca del Camper Club Amici!",
+          titolo: "Benvenuti nella Bacheca del Camper Club Piave-Isonzo!",
           categoria: "Comunicazione Club",
           testo: "Qui possiamo condividere avvisi del Direttivo, proposte per i prossimi weekend, consigli su aree sosta e piccoli annunci tra soci.",
           autoreId: "S1",
@@ -703,6 +706,13 @@
     }
 
     function toggleConfigCloud() {
+      const isPres = Boolean(dati.presidenteAttivo);
+      const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+      const ruoloAttivo = attivo ? (attivo.ruolo || "") : "";
+      if (!isPres && !["Presidente", "Vicepresidente", "Direttivo"].includes(ruoloAttivo)) {
+        mostraEsito("Solo Presidente, Vicepresidente e Direttivo possono configurare il Cloud.", true);
+        return;
+      }
       const box = document.getElementById("pannelloConfigCloud");
       if (!box) return;
       const saraVisibile = box.classList.contains("nascosto");
@@ -1146,10 +1156,22 @@
         badgeSess.textContent = "Non autenticato";
         badgeSess.className = "badge badge-no";
         titSess.textContent = "🔐 Autenticazione Socio";
-        descSess.innerHTML = "Seleziona il tuo nome in alto e inserisci la tua <strong>password / codice socio</strong> (es. <code>PASQUALE01</code>, oppure digita direttamente il codice/email) e clicca <strong>Accedi</strong> per scrivere in bacheca e confermare le uscite.";
+        descSess.innerHTML = "Seleziona il tuo nome in alto e inserisci la tua <strong>password / codice socio</strong> personale e clicca <strong>Accedi</strong> per scrivere in bacheca e confermare le uscite.";
       }
 
       const isPres = Boolean(dati.presidenteAttivo);
+      const ruoloAttivo = attivo ? (attivo.ruolo || "") : "";
+      const isDirettivoOAdmin = isPres || ["Presidente", "Vicepresidente", "Direttivo"].includes(ruoloAttivo);
+
+      const boxCloud = document.getElementById("boxCloudSync");
+      if (boxCloud) {
+        boxCloud.classList.toggle("nascosto", !isDirettivoOAdmin);
+        if (!isDirettivoOAdmin) {
+          const pannelloCloud = document.getElementById("pannelloConfigCloud");
+          if (pannelloCloud) pannelloCloud.classList.add("nascosto");
+        }
+      }
+
       const badgePin = document.getElementById("badgePinPresidente");
       const boxSblocco = document.getElementById("boxSbloccoPin");
       const boxControlli = document.getElementById("boxControlliPresidenteSbloccato");
@@ -1180,7 +1202,7 @@
 
       renderUscite(isPres, attivo);
       renderBacheca(isPres, attivo);
-      renderSoci(isPres);
+      renderSoci(isPres, attivo);
       if (isPres) {
         renderCassa();
         renderGestioneSoci();
@@ -1343,7 +1365,7 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <title>${esc(titoloDocumento)} — Camper Club Amici</title>
+  <title>${esc(titoloDocumento)} — Camper Club Piave-Isonzo</title>
   <style>
     body { font-family: Arial, Helvetica, sans-serif; color: #111; padding: 24px; line-height: 1.45; }
     .intestazione { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #2b593f; padding-bottom: 10px; margin-bottom: 18px; }
@@ -1368,7 +1390,7 @@
   </div>
   <div class="intestazione">
     <div>
-      <h1>🚐 Camper Club Amici — ${esc(titoloDocumento)}</h1>
+      <h1>🚐 Camper Club Piave-Isonzo — ${esc(titoloDocumento)}</h1>
       <p>Documento generato il ${esc(oggi)}</p>
     </div>
   </div>
@@ -1380,6 +1402,11 @@
     }
 
     function stampaListaSoci() {
+      const isPres = Boolean(dati.presidenteAttivo);
+      const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+      const ruoloAttivo = attivo ? (attivo.ruolo || "") : "";
+      const mostraQuota = isPres || ["Presidente", "Vicepresidente", "Direttivo"].includes(ruoloAttivo);
+
       const righe = dati.soci.map((s, idx) => `
         <tr>
           <td>${idx + 1}</td>
@@ -1390,10 +1417,10 @@
           <td>${esc(s.camper)}</td>
           <td>${esc(s.targa || "—")}</td>
           <td>${esc(s.lunghezza || "—")} × ${esc(s.larghezza || "—")} × ${esc(s.altezza || "—")} m</td>
-          <td>${s.quotaPagata === "Sì" ? "Pagata" : "Da saldare"}</td>
+          ${mostraQuota ? `<td>${s.quotaPagata === "Sì" ? "Pagata" : "Da saldare"}</td>` : ""}
         </tr>
       `).join("");
-      apriFinestraStampa("Elenco Soci & Camper", `<p>Totale equipaggi iscritti: <strong>${dati.soci.length}</strong></p><table><thead><tr><th>#</th><th>Socio</th><th>Ruolo</th><th>Email</th><th>Telefono</th><th>Camper</th><th>Targa</th><th>Dimensioni (L×La×H)</th><th>Quota</th></tr></thead><tbody>${righe}</tbody></table>`);
+      apriFinestraStampa("Elenco Soci & Camper", `<p>Totale equipaggi iscritti: <strong>${dati.soci.length}</strong></p><table><thead><tr><th>#</th><th>Socio</th><th>Ruolo</th><th>Email</th><th>Telefono</th><th>Camper</th><th>Targa</th><th>Dimensioni (L×La×H)</th>${mostraQuota ? "<th>Quota</th>" : ""}</tr></thead><tbody>${righe}</tbody></table>`);
     }
 
     function stampaRegistroCassa() {
@@ -1597,13 +1624,21 @@
       mostraEsito("Uscita eliminata.", false);
     }
 
-    function renderSoci(isPres) {
+    function renderSoci(isPres, socioAutenticato) {
       const box = document.getElementById("listaSoci");
       document.getElementById("conteggioSoci").textContent = `${dati.soci.length} soci`;
+      const ruoloAttivo = socioAutenticato ? (socioAutenticato.ruolo || "") : "";
+      const puoVedereRiservati = isPres || ["Presidente", "Vicepresidente", "Direttivo"].includes(ruoloAttivo);
       box.innerHTML = dati.soci.map(s => {
         const telPulito = (s.telefono || "").replace(/\D/g, "");
         const waTel = telPulito.startsWith("39") ? telPulito : "39" + telPulito;
-        return `<div class="scheda"><div class="scheda-top"><div><h3>${esc(s.nome)}</h3><p class="nota">🚐 ${esc(s.camper)} ${s.targa ? `• <strong>${esc(s.targa)}</strong>` : ""}</p></div>${badgeRuolo(s.ruolo)}</div><div class="misure-box">${formattaMisure(s)}</div><div class="nota">✉️ ${esc(s.email || "—")} • 🔑 Cod: <strong>${esc(s.codice || "—")}</strong></div><div class="scheda-top"><span class="nota">📞 ${esc(s.telefono)}</span><span class="badge ${s.quotaPagata === "Sì" ? "badge-ok" : "badge-no"}">${s.quotaPagata === "Sì" ? "Quota OK" : "Quota da saldare"}</span></div><div class="azioni"><a class="link-btn btn-chiaro" href="tel:${esc(telPulito)}">Chiama</a><a class="link-btn btn-verde" href="https://wa.me/${esc(waTel)}" target="_blank" rel="noopener">WhatsApp</a>${isPres ? `<button type="button" class="btn-chiaro" onclick="caricaSocioInForm('${esc(s.id)}')">✏️ Modifica</button>` : ""}</div></div>`;
+        const codiceHtml = puoVedereRiservati
+          ? ` • 🔑 Password/Cod: <strong>${esc(s.codice || "—")}</strong>`
+          : "";
+        const quotaBadgeHtml = puoVedereRiservati
+          ? `<span class="badge ${s.quotaPagata === "Sì" ? "badge-ok" : "badge-no"}">${s.quotaPagata === "Sì" ? "Quota OK" : "Quota da saldare"}</span>`
+          : "";
+        return `<div class="scheda"><div class="scheda-top"><div><h3>${esc(s.nome)}</h3><p class="nota">🚐 ${esc(s.camper)} ${s.targa ? `• <strong>${esc(s.targa)}</strong>` : ""}</p></div>${badgeRuolo(s.ruolo)}</div><div class="misure-box">${formattaMisure(s)}</div><div class="nota">✉️ ${esc(s.email || "—")}${codiceHtml}</div><div class="scheda-top"><span class="nota">📞 ${esc(s.telefono)}</span>${quotaBadgeHtml}</div><div class="azioni"><a class="link-btn btn-chiaro" href="tel:${esc(telPulito)}">Chiama</a><a class="link-btn btn-verde" href="https://wa.me/${esc(waTel)}" target="_blank" rel="noopener">WhatsApp</a>${isPres ? `<button type="button" class="btn-chiaro" onclick="caricaSocioInForm('${esc(s.id)}')">✏️ Modifica</button>` : ""}</div></div>`;
       }).join("");
     }
 
@@ -1748,7 +1783,7 @@
 
     window.addEventListener("appinstalled", () => {
       nascondiBannerInstallazione();
-      mostraEsito("App Camper Club Amici installata sul dispositivo.", false);
+      mostraEsito("App Camper Club Piave-Isonzo installata sul dispositivo.", false);
     });
 
     if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")) {
