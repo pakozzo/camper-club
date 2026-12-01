@@ -381,10 +381,18 @@
         <div>
           <h3 id="statoAutenticazioneTitolo">🔐 Autenticazione Socio</h3>
           <p class="nota" id="statoAutenticazioneDescr">
-            Seleziona il tuo nome in alto e inserisci la tua <strong>password / codice socio</strong> (oppure digita direttamente il tuo codice/email) e clicca <strong>Accedi</strong> per pubblicare in bacheca e confermare le uscite.
+            Seleziona il tuo nome in alto e inserisci la tua <strong>password / codice socio</strong> (oppure digita direttamente il tuo codice/email) e clicca <strong>Accedi</strong> per visualizzare l'elenco soci, pubblicare in bacheca e confermare le uscite.
           </p>
         </div>
         <span id="badgeSessione" class="badge badge-no">Non autenticato</span>
+      </div>
+
+      <div id="boxCambioPasswordSocio" class="pin-box nascosto">
+        <label for="nuovaPasswordSocio" style="font-size:0.84rem;font-weight:700;">🔑 Modifica la tua password personale:</label>
+        <div class="pin-row">
+          <input type="password" id="nuovaPasswordSocio" maxlength="30" placeholder="Nuova password (min. 4 caratteri)" onkeydown="if(event.key==='Enter'){event.preventDefault();cambiaPasswordPropriaSocio();}" />
+          <button type="button" class="btn-verde" onclick="cambiaPasswordPropriaSocio()">💾 Aggiorna password</button>
+        </div>
       </div>
     </section>
 
@@ -639,7 +647,7 @@
   </nav>
 
   <script>
-    const CHIAVE_DATI = "camper_club_cloud_v14";
+    const CHIAVE_DATI = "camper_club_cloud_v15";
     const CHIAVE_CLOUD = "camper_club_supabase_cfg_v1";
 
     const DATI_INIZIALI = {
@@ -648,8 +656,8 @@
       presidenteAttivo: false,
       pinPresidente: "1234",
       soci: [
-        { id: "S1", nome: "Pasquale Ciaramella", email: "", codice: "PASQUALE01", telefono: "", ruolo: "Direttivo", camper: "Da inserire", targa: "", lunghezza: "", larghezza: "", altezza: "", quotaPagata: "Sì" }
-	],
+        { id: "S1", nome: "Pasquale Ciaramella", email: "", codice: "PASQUALE01", telefono: "", ruolo: "Presidente", camper: "Da inserire", targa: "", lunghezza: "", larghezza: "", altezza: "", quotaPagata: "Sì" }
+      ],
       uscite: [],
       bacheca: [
         {
@@ -984,6 +992,12 @@
     }
 
     function apriSezione(nome) {
+      const isPres = Boolean(dati.presidenteAttivo);
+      const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+      if (nome === "soci" && !attivo && !isPres) {
+        mostraEsito("Effettua l'accesso come socio in alto per visualizzare l'elenco Soci & Camper.", true);
+        nome = "uscite";
+      }
       ["uscite", "bacheca", "soci", "presidente"].forEach(sez => {
         document.getElementById("sez-" + sez).classList.toggle("nascosto", sez !== nome);
         document.getElementById("nav-" + sez).classList.toggle("attivo", sez === nome);
@@ -1142,21 +1156,39 @@
       const titSess = document.getElementById("statoAutenticazioneTitolo");
       const descSess = document.getElementById("statoAutenticazioneDescr");
 
+      const isPres = Boolean(dati.presidenteAttivo);
+      const boxCambioPwd = document.getElementById("boxCambioPasswordSocio");
+      const navSoci = document.getElementById("nav-soci");
+      const sezSoci = document.getElementById("sez-soci");
+      const puoVedereSoci = Boolean(attivo || isPres);
+
+      if (navSoci) navSoci.classList.toggle("nascosto", !puoVedereSoci);
+      if (!puoVedereSoci && sezSoci && !sezSoci.classList.contains("nascosto")) {
+        sezSoci.classList.add("nascosto");
+        document.getElementById("sez-uscite").classList.remove("nascosto");
+        document.getElementById("nav-uscite").classList.add("attivo");
+        navSoci.classList.remove("attivo");
+      }
+
       if (attivo) {
         document.getElementById("utenteAttivoTesto").textContent = `Autenticato: ${attivo.nome} (${attivo.ruolo || "Socio"}) • ${attivo.camper}`;
         badgeSess.textContent = `Autenticato: ${attivo.nome}`;
         badgeSess.className = "badge badge-ok";
         titSess.textContent = `🔐 Sessione Attiva — ${attivo.nome}`;
-        descSess.innerHTML = `Email registrata: <strong>${esc(attivo.email || "—")}</strong> • Codice socio: <strong>${esc(attivo.codice || "—")}</strong>. Puoi scrivere in bacheca e confermare le uscite.`;
+        descSess.innerHTML = `Email registrata: <strong>${esc(attivo.email || "—")}</strong>. Puoi visualizzare l'elenco soci, scrivere in bacheca, confermare le uscite e modificare la tua password qui sotto.`;
+        if (boxCambioPwd) boxCambioPwd.classList.remove("nascosto");
       } else {
         document.getElementById("utenteAttivoTesto").textContent = "Modalità consultazione (non autenticato)";
         badgeSess.textContent = "Non autenticato";
         badgeSess.className = "badge badge-no";
         titSess.textContent = "🔐 Autenticazione Socio";
-        descSess.innerHTML = "Seleziona il tuo nome in alto e inserisci la tua <strong>password / codice socio</strong> personale e clicca <strong>Accedi</strong> per scrivere in bacheca e confermare le uscite.";
+        descSess.innerHTML = "Seleziona il tuo nome in alto e inserisci la tua <strong>password / codice socio</strong> personale e clicca <strong>Accedi</strong> per visualizzare l'elenco soci, scrivere in bacheca e confermare le uscite.";
+        if (boxCambioPwd) {
+          boxCambioPwd.classList.add("nascosto");
+          const inpPwd = document.getElementById("nuovaPasswordSocio");
+          if (inpPwd) inpPwd.value = "";
+        }
       }
-
-      const isPres = Boolean(dati.presidenteAttivo);
       const ruoloAttivo = attivo ? (attivo.ruolo || "") : "";
       const isDirettivoOAdmin = isPres || ["Presidente", "Vicepresidente", "Direttivo"].includes(ruoloAttivo);
 
@@ -1621,8 +1653,32 @@
       mostraEsito("Uscita eliminata.", false);
     }
 
+    function cambiaPasswordPropriaSocio() {
+      const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+      if (!attivo) {
+        mostraEsito("Effettua prima l'accesso come socio.", true);
+        return;
+      }
+      const inp = document.getElementById("nuovaPasswordSocio");
+      const nuovaPwd = (inp ? inp.value : "").trim();
+      if (nuovaPwd.length < 4) {
+        mostraEsito("La nuova password deve avere almeno 4 caratteri.", true);
+        return;
+      }
+      attivo.codice = nuovaPwd.toUpperCase();
+      if (inp) inp.value = "";
+      salvaDati();
+      aggiornaTutto();
+      mostraEsito("La tua password personale è stata aggiornata.", false);
+    }
+
     function renderSoci(isPres, socioAutenticato) {
       const box = document.getElementById("listaSoci");
+      if (!socioAutenticato && !isPres) {
+        document.getElementById("conteggioSoci").textContent = "";
+        box.innerHTML = `<div class="scheda"><p class="nota">🔒 L'elenco dei soci è visibile solo dopo aver effettuato l'accesso.</p></div>`;
+        return;
+      }
       document.getElementById("conteggioSoci").textContent = `${dati.soci.length} soci`;
       const ruoloAttivo = socioAutenticato ? (socioAutenticato.ruolo || "") : "";
       const puoVedereRiservati = isPres || ["Presidente", "Vicepresidente", "Direttivo"].includes(ruoloAttivo);
