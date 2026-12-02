@@ -680,7 +680,7 @@
         el.textContent = "Errore script: " + (ev && ev.message ? ev.message : "controlla URL/Chiave");
       }
     });
-    const CHIAVE_DATI = "camper_club_cloud_v20";
+    const CHIAVE_DATI = "camper_club_cloud_v23";
     const CHIAVE_CLOUD = "camper_club_supabase_cfg_v1";
 
     const DATI_INIZIALI = {
@@ -961,7 +961,11 @@
       try {
         const salvati = leggiStorage(CHIAVE_DATI);
         if (!salvati) return clonaIniziali();
-        return normalizzaDati(JSON.parse(salvati));
+        const d = normalizzaDati(JSON.parse(salvati));
+        let sessPres = false;
+        try { sessPres = window.sessionStorage.getItem("camper_club_pres_session") === "1"; } catch (e) {}
+        if (!sessPres) d.presidenteAttivo = false;
+        return d;
       } catch (e) {
         return clonaIniziali();
       }
@@ -1074,6 +1078,8 @@
         return;
       }
       dati.presidenteAttivo = true;
+      try { window.sessionStorage.setItem("camper_club_pres_session", "1"); } catch (e) {}
+      registraAttivitaUtente();
       if (input) input.value = "";
       salvaDatiLocale();
       aggiornaTutto();
@@ -1082,6 +1088,7 @@
 
     function bloccaPresidente() {
       dati.presidenteAttivo = false;
+      try { window.sessionStorage.removeItem("camper_club_pres_session"); } catch (e) {}
       const nuovoInput = document.getElementById("nuovoPinPresidente");
       if (nuovoInput) nuovoInput.value = "";
       salvaDatiLocale();
@@ -1225,18 +1232,64 @@
 
       dati.socioAttivoId = socioTrovato.id;
       dati.autenticato = true;
+      registraAttivitaUtente();
       if (credInp) credInp.value = "";
       salvaDatiLocale();
       aggiornaTutto();
       mostraEsito(`Accesso effettuato come ${socioTrovato.nome} (${socioTrovato.ruolo || "Socio"}).`, false);
     }
 
-    function esciSocio() {
+    const TIMEOUT_INATTIVITA_MS = 60 * 60 * 1000; // 60 minuti
+    const CHIAVE_ULTIMA_ATTIVITA = "camper_club_ultima_attivita_ts";
+    let timerInattivita = null;
+
+    function registraAttivitaUtente() {
+      const adesso = Date.now();
+      try { scriviStorage(CHIAVE_ULTIMA_ATTIVITA, String(adesso)); } catch (e) {}
+      if (timerInattivita) clearTimeout(timerInattivita);
+      if (dati && (dati.autenticato || dati.presidenteAttivo)) {
+        timerInattivita = setTimeout(verificaScadenzaInattivita, TIMEOUT_INATTIVITA_MS + 500);
+      }
+    }
+
+    function verificaScadenzaInattivita() {
+      if (!dati || (!dati.autenticato && !dati.presidenteAttivo)) return false;
+      const rawTs = leggiStorage(CHIAVE_ULTIMA_ATTIVITA);
+      const ultimoTs = rawTs ? Number(rawTs) : 0;
+      if (ultimoTs > 0 && (Date.now() - ultimoTs) >= TIMEOUT_INATTIVITA_MS) {
+        esciSocio("Sessione terminata automaticamente dopo 60 minuti di inattività.");
+        return true;
+      }
+      return false;
+    }
+
+    function esciSocio(motivoCustom) {
+      const eraPresidente = Boolean(dati.presidenteAttivo);
       dati.autenticato = false;
       dati.socioAttivoId = "";
+      dati.presidenteAttivo = false;
+      try { window.sessionStorage.removeItem("camper_club_pres_session"); } catch (e) {}
+      try { window.localStorage.removeItem(CHIAVE_ULTIMA_ATTIVITA); } catch (e) {}
+      if (timerInattivita) {
+        clearTimeout(timerInattivita);
+        timerInattivita = null;
+      }
+      const inpPin = document.getElementById("inputPinPresidente");
+      if (inpPin) inpPin.value = "";
+      const nuovoPin = document.getElementById("nuovoPinPresidente");
+      if (nuovoPin) nuovoPin.value = "";
+      const pannelloCloud = document.getElementById("pannelloConfigCloud");
+      if (pannelloCloud) pannelloCloud.classList.add("nascosto");
       salvaDatiLocale();
       aggiornaTutto();
-      mostraEsito("Sei uscito dalla sessione socio.", false);
+      mostraEsito(
+        typeof motivoCustom === "string" && motivoCustom
+          ? motivoCustom
+          : (eraPresidente
+              ? "Sei uscito e la modalità Presidente è stata bloccata."
+              : "Sei uscito dalla sessione socio."),
+        Boolean(typeof motivoCustom === "string" && motivoCustom)
+      );
     }
 
     function formattaEuro(val) {
@@ -1975,15 +2028,44 @@
 
     try {
       verificaPrivacyObbligatoria();
-      aggiornaTutto();
+      if (!verificaScadenzaInattivita()) {
+        aggiornaTutto();
+        if (dati.autenticato || dati.presidenteAttivo) registraAttivitaUtente();
+      }
       aggiornaStatoCloudUI();
-      if (configCloud.attivo) {
-        sincronizzaOraCloud();
-        document.addEventListener("visibilitychange", () => {
-          if (document.visibilityState === "visible" && configCloud.attivo) {
+
+      ["click", "touchstart", "keydown", "scroll"].forEach(evName => {
+        document.addEventListener(evName, () => {
+          if (dati && (dati.autenticato || dati.presidenteAttivo)) {
+            if (!verificaScadenzaInattivita()) {
+              registraAttivitaUtente();
+            }
+          }
+        }, { passive: true });
+      });
+
+      setInterval(() => {
+        verificaScadenzaInattivita();
+      }, 30000);
+
+      window.addEventListener("pagehide", () => {
+        if (dati && dati.presidenteAttivo) {
+          dati.presidenteAttivo = false;
+          salvaDatiLocale();
+        }
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          const scaduto = verificaScadenzaInattivita();
+          if (!scaduto && configCloud.attivo) {
             sincronizzaOraCloud();
           }
-        });
+        }
+      });
+
+      if (configCloud.attivo) {
+        sincronizzaOraCloud();
       }
     } catch (errBoot) {
       const pTop = document.getElementById("utenteAttivoTesto");
