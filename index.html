@@ -2073,7 +2073,7 @@
 
     function resetFormSocio() {
       document.getElementById("formSocio").reset();
-      document.getElementById("sImportoQuota").value = "30.00";
+      document.getElementById("sImportoQuota").value = "40.00";
       document.getElementById("socioModificaId").value = "";
       document.getElementById("titoloFormSocio").textContent = "➕ Aggiungi Nuovo Socio";
       document.getElementById("btnSalvaSocio").textContent = "Salva Socio";
@@ -2153,7 +2153,7 @@
 
     window.addEventListener("appinstalled", () => {
       nascondiBannerInstallazione();
-      mostraEsito("App Camper Club Amici installata sul dispositivo.", false);
+      mostraEsito("App Camper Club Amici Insieme installata sul dispositivo.", false);
     });
 
     if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")) {
