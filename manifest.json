@@ -1,7 +1,7 @@
 {
-  "name": "Camper Club Amici",
+  "name": "Camper Club Amici Insieme",
   "short_name": "CamperClub",
-  "description": "Gestione soci, uscite, bacheca e cassa del Camper Club Amici",
+  "description": "Gestione soci, uscite, bacheca e cassa del Camper Club Amici Insieme",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

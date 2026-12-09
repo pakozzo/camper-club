@@ -67,6 +67,30 @@
     }
     .top-bar select { font-weight: 600; background: #fff; color: var(--testo); }
     .top-bar input { width: 170px; background: #fff; color: var(--testo); }
+    .pwd-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .pwd-wrap input {
+      padding-right: 34px;
+    }
+    .btn-occhio {
+      position: absolute;
+      right: 5px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      padding: 2px 5px;
+      font-size: 0.9rem;
+      line-height: 1;
+      color: var(--grigio);
+      cursor: pointer;
+    }
+    .btn-occhio:hover {
+      color: var(--testo);
+    }
     main { max-width: 980px; margin: 18px auto; padding: 0 14px; }
     .titolo-sezione {
       display: flex;
@@ -295,6 +319,48 @@
       flex-direction: column;
       gap: 10px;
     }
+    .chat-box {
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      background: #f6f9f6;
+      border: 1px solid var(--bordo);
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .chat-msg {
+      background: #ffffff;
+      border: 1px solid var(--bordo);
+      border-radius: 10px;
+      padding: 8px 11px;
+      max-width: 86%;
+      align-self: flex-start;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .chat-msg-mio {
+      background: #e6f2ea;
+      border-color: #b7d7c2;
+      align-self: flex-end;
+    }
+    .chat-meta {
+      font-size: 0.76rem;
+      color: var(--grigio);
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .chat-form {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .chat-form input {
+      flex: 1;
+    }
     .nascosto { display: none !important; }
   </style>
 </head>
@@ -308,7 +374,10 @@
       <div class="top-bar">
         <label for="selettoreSocio">Socio:</label>
         <select id="selettoreSocio" onchange="cambiaSocioAttivo(this.value)"></select>
-        <input type="password" id="inputCredenziale" placeholder="Password / codice socio" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();accediSocio();}" />
+        <span class="pwd-wrap">
+          <input type="password" id="inputCredenziale" placeholder="Password / codice socio" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();accediSocio();}" />
+          <button type="button" class="btn-occhio" aria-label="Mostra o nascondi password" onclick="toggleVisibilitaPassword('inputCredenziale', this)">👁️</button>
+        </span>
         <button type="button" class="btn-verde" onclick="accediSocio()">Accedi</button>
         <button type="button" class="btn-chiaro" onclick="esciSocio()">Esci</button>
         <button type="button" class="btn-chiaro" onclick="ripristinaDati()">🔒 Dati base</button>
@@ -394,7 +463,10 @@
       <div id="boxCambioPasswordSocio" class="pin-box nascosto">
         <label for="nuovaPasswordSocio" style="font-size:0.84rem;font-weight:700;">🔑 Modifica la tua password personale:</label>
         <div class="pin-row">
-          <input type="password" id="nuovaPasswordSocio" maxlength="30" placeholder="Nuova password (min. 4 caratteri)" onkeydown="if(event.key==='Enter'){event.preventDefault();cambiaPasswordPropriaSocio();}" />
+          <span class="pwd-wrap" style="flex:1;max-width:260px;">
+            <input type="password" id="nuovaPasswordSocio" maxlength="30" placeholder="Nuova password (min. 4 caratteri)" style="max-width:100%;" onkeydown="if(event.key==='Enter'){event.preventDefault();cambiaPasswordPropriaSocio();}" />
+            <button type="button" class="btn-occhio" aria-label="Mostra o nascondi password" onclick="toggleVisibilitaPassword('nuovaPasswordSocio', this)">👁️</button>
+          </span>
           <button type="button" class="btn-verde" onclick="cambiaPasswordPropriaSocio()">💾 Aggiorna password</button>
         </div>
       </div>
@@ -487,6 +559,32 @@
       <div id="listaSoci" class="griglia"></div>
     </section>
 
+    <!-- SEZIONE 3B: CHAT DIRETTIVO -->
+    <section id="sez-chat-direttivo" class="nascosto">
+      <div class="titolo-sezione">
+        <h2>💬 Chat Riservata Direttivo</h2>
+        <span class="nota">Presidente, Vicepresidente e Direttivo</span>
+      </div>
+      <div class="scheda" style="margin-bottom: 16px; border-left: 4px solid var(--verde);">
+        <div class="scheda-top">
+          <div>
+            <h3>Messaggi Direttivo</h3>
+            <p class="nota">Area messaggi riservata a Presidente, Vicepresidente e Direttivo (sincronizzata su Supabase).</p>
+          </div>
+          <div class="azioni" style="padding-top:0;">
+            <button type="button" class="btn-chiaro" onclick="sincronizzaOraCloud()">🔄 Aggiorna</button>
+            <button type="button" class="btn-chiaro" onclick="stampaChatDirettivo()">🖨️ Stampa</button>
+            <button type="button" class="btn-rosso" onclick="svuotaChatDirettivo()">🗑️ Svuota</button>
+          </div>
+        </div>
+        <div id="elencoChatDirettivo" class="chat-box"></div>
+        <form onsubmit="inviaMessaggioChatDirettivo(event)" class="chat-form">
+          <input type="text" id="inputChatDirettivo" maxlength="500" required placeholder="Scrivi un messaggio riservato al Direttivo..." />
+          <button type="submit" class="btn-verde">Invia ➤</button>
+        </form>
+      </div>
+    </section>
+
     <!-- SEZIONE 4: PRESIDENTE -->
     <section id="sez-presidente" class="nascosto">
       <div class="scheda" style="margin-bottom: 14px;">
@@ -520,6 +618,7 @@
       </div>
 
       <div id="pannelloPresidente" class="nascosto">
+
         <div class="scheda" style="margin-bottom: 16px;">
           <div class="scheda-top">
             <h3>💶 Cassa del Club — Entrate & Uscite</h3>
@@ -643,6 +742,10 @@
         </div>
       </div>
     </section>
+
+    <footer style="text-align:center; padding: 16px 8px 6px; font-size: 0.82rem; color: var(--grigio);">
+      App Sviluppata da Pasquale Ciaramella
+    </footer>
   </main>
 
     <div id="modalPrivacy" class="modal-overlay nascosto">
@@ -668,6 +771,63 @@
     </div>
   </div>
 
+  <div id="modalPrimoAccessoScheda" class="modal-overlay nascosto">
+    <div class="modal-card" style="max-width: 520px; max-height: 90vh; overflow-y: auto;">
+      <h3>📋 Completa la tua Scheda Socio</h3>
+      <p class="nota" id="introPrimoAccessoScheda">
+        Benvenuto! È il tuo primo accesso o mancano alcuni dati obbligatori della tua scheda. Compila i campi contrassegnati con <strong>*</strong> per continuare.
+      </p>
+      <form id="formPrimoAccessoScheda" onsubmit="salvaSchedaPrimoAccesso(event)" class="form-griglia">
+        <div class="campo">
+          <label for="paNome">Nome e Cognome *</label>
+          <input type="text" id="paNome" required placeholder="Es. Marco Rossi" />
+        </div>
+        <div class="campo">
+          <label for="paEmail">Email *</label>
+          <input type="email" id="paEmail" required placeholder="Es. marco.rossi@esempio.it" />
+        </div>
+        <div class="campo">
+          <label for="paTelefono">Telefono *</label>
+          <input type="tel" id="paTelefono" required placeholder="Es. 3331234567" />
+        </div>
+        <div class="campo">
+          <label for="paCamper">Modello Camper *</label>
+          <input type="text" id="paCamper" required placeholder="Es. Semintegrale Ducato" />
+        </div>
+        <div class="campo">
+          <label for="paTarga">Targa *</label>
+          <input type="text" id="paTarga" required placeholder="Es. EM123AB" />
+        </div>
+        <div class="campo">
+          <label for="paNuovaPassword">Nuova password personale (opzionale)</label>
+          <input type="text" id="paNuovaPassword" maxlength="30" placeholder="Lascia invariata o scrivi la tua" />
+        </div>
+        <div class="campo" style="grid-column: 1 / -1;">
+          <label>Dimensioni Camper (in metri) *</label>
+          <div class="tre-caselle">
+            <div class="campo">
+              <label for="paLunghezza">Lunghezza (m) *</label>
+              <input type="number" id="paLunghezza" step="0.01" min="1" max="20" required placeholder="Es. 7.20" />
+            </div>
+            <div class="campo">
+              <label for="paLarghezza">Larghezza (m) *</label>
+              <input type="number" id="paLarghezza" step="0.01" min="1" max="5" required placeholder="Es. 2.35" />
+            </div>
+            <div class="campo">
+              <label for="paAltezza">Altezza (m) *</label>
+              <input type="number" id="paAltezza" step="0.01" min="1" max="6" required placeholder="Es. 3.05" />
+            </div>
+          </div>
+        </div>
+        <p id="errorePrimoAccessoScheda" class="nota nascosto" style="grid-column: 1 / -1; color:var(--no-txt); font-weight:700;"></p>
+        <div class="azioni" style="grid-column: 1 / -1; justify-content: flex-end;">
+          <button type="button" class="btn-chiaro" onclick="esciSocio()">Esci</button>
+          <button type="submit" class="btn-verde">✅ Salva scheda e continua</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="modalPinDatiBase" class="modal-overlay nascosto" onclick="if(event.target===this)chiudiModalPinDatiBase()">
     <div class="modal-card">
       <h3>🔒 Conferma PIN — Dati base</h3>
@@ -685,6 +845,7 @@
     <button type="button" id="nav-uscite" class="attivo" onclick="apriSezione('uscite')"><span>📅</span><span>Uscite</span></button>
     <button type="button" id="nav-bacheca" onclick="apriSezione('bacheca')"><span>📌</span><span>Bacheca</span></button>
     <button type="button" id="nav-soci" onclick="apriSezione('soci')"><span>👥</span><span>Soci</span></button>
+    <button type="button" id="nav-chat-direttivo" class="nascosto" onclick="apriSezione('chat-direttivo')"><span>💬</span><span>Chat</span></button>
     <button type="button" id="nav-presidente" onclick="apriSezione('presidente')"><span>👑</span><span>Presidente</span></button>
   </nav>
 
@@ -695,7 +856,7 @@
         el.textContent = "Errore script: " + (ev && ev.message ? ev.message : "controlla URL/Chiave");
       }
     });
-    const CHIAVE_DATI = "camper_club_cloud_v25";
+    const CHIAVE_DATI = "camper_club_cloud_v31";
     const CHIAVE_CLOUD = "camper_club_supabase_cfg_v1";
 
     const DATI_INIZIALI = {
@@ -704,7 +865,7 @@
       presidenteAttivo: false,
       pinPresidente: "1234",
       soci: [
-        { id: "S1", nome: "Pasquale Ciaramella", email: "", codice: "PASQUALE01", telefono: "", ruolo: "Presidente", camper: "Da inserire", targa: "", lunghezza: "", larghezza: "", altezza: "", quotaPagata: "Sì" }
+        { id: "S1", nome: "Pasquale Ciaramella", email: "", codice: "PASQUALE01", telefono: "", ruolo: "Presidente", camper: "Da inserire", targa: "", lunghezza: "", larghezza: "", altezza: "", quotaPagata: "Sì", schedaCompletata: false }
       ],
       uscite: [],
       bacheca: [
@@ -723,7 +884,8 @@
         }
       ],
       cassa: [],
-      logAccessi: []
+      logAccessi: [],
+      chatDirettivo: []
     };
 
     // =========================================================================
@@ -820,6 +982,7 @@
       if (!Array.isArray(parsed.bacheca)) parsed.bacheca = clonaIniziali().bacheca;
       if (!Array.isArray(parsed.cassa)) parsed.cassa = [];
       if (!Array.isArray(parsed.logAccessi)) parsed.logAccessi = [];
+      if (!Array.isArray(parsed.chatDirettivo)) parsed.chatDirettivo = [];
       if (typeof parsed.autenticato !== "boolean") parsed.autenticato = false;
       if (typeof parsed.socioAttivoId !== "string") parsed.socioAttivoId = "";
       if (typeof parsed.presidenteAttivo !== "boolean") parsed.presidenteAttivo = false;
@@ -857,6 +1020,7 @@
           bacheca: statoDaSalvare.bacheca,
           cassa: statoDaSalvare.cassa,
           logAccessi: statoDaSalvare.logAccessi || [],
+          chatDirettivo: statoDaSalvare.chatDirettivo || [],
           updatedAt: new Date().toISOString()
         }
       };
@@ -1065,16 +1229,35 @@
       mostraEsito("Dati base ripristinati con successo.", false);
     }
 
+    function toggleVisibilitaPassword(inputId, btnEl) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const mostra = inp.type === "password";
+      inp.type = mostra ? "text" : "password";
+      if (btnEl) {
+        btnEl.textContent = mostra ? "🙈" : "👁️";
+        btnEl.title = mostra ? "Nascondi password" : "Mostra password";
+      }
+    }
+
     function apriSezione(nome) {
       const isPres = Boolean(dati.presidenteAttivo);
       const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+      const ruoloAttivo = attivo ? (attivo.ruolo || "") : "";
+      const isDirettivoOAdmin = isPres || ["Presidente", "Vicepresidente", "Direttivo"].includes(ruoloAttivo);
       if (nome === "soci" && !attivo && !isPres) {
         mostraEsito("Effettua l'accesso come socio in alto per visualizzare l'elenco Soci & Camper.", true);
         nome = "uscite";
       }
-      ["uscite", "bacheca", "soci", "presidente"].forEach(sez => {
-        document.getElementById("sez-" + sez).classList.toggle("nascosto", sez !== nome);
-        document.getElementById("nav-" + sez).classList.toggle("attivo", sez === nome);
+      if (nome === "chat-direttivo" && !isDirettivoOAdmin) {
+        mostraEsito("La chat è riservata a Presidente, Vicepresidente e Direttivo autenticati.", true);
+        nome = "uscite";
+      }
+      ["uscite", "bacheca", "soci", "chat-direttivo", "presidente"].forEach(sez => {
+        const elSez = document.getElementById("sez-" + sez);
+        const elNav = document.getElementById("nav-" + sez);
+        if (elSez) elSez.classList.toggle("nascosto", sez !== nome);
+        if (elNav) elNav.classList.toggle("attivo", sez === nome);
       });
       aggiornaTutto();
     }
@@ -1198,6 +1381,7 @@
       } catch (e) {}
       if (err) err.classList.add("nascosto");
       verificaPrivacyObbligatoria();
+      verificaSchedaObbligatoriaSocio();
       mostraEsito("Informativa privacy accettata.", false);
     }
 
@@ -1207,6 +1391,104 @@
       else if (dati.autenticato) dati.autenticato = false;
       salvaDatiLocale();
       aggiornaTutto();
+    }
+
+    function isSchedaSocioCompleta(s) {
+      if (!s) return true;
+      const nomeOk = Boolean((s.nome || "").trim());
+      const emailOk = Boolean((s.email || "").trim() && (s.email || "").includes("@"));
+      const telOk = Boolean((s.telefono || "").trim());
+      const camperVal = (s.camper || "").trim();
+      const camperOk = Boolean(camperVal && camperVal.toLowerCase() !== "da inserire");
+      const targaOk = Boolean((s.targa || "").trim());
+      const lungOk = Number(s.lunghezza) > 0;
+      const largOk = Number(s.larghezza) > 0;
+      const altOk = Number(s.altezza) > 0;
+      return Boolean(s.schedaCompletata && nomeOk && emailOk && telOk && camperOk && targaOk && lungOk && largOk && altOk);
+    }
+
+    function verificaSchedaObbligatoriaSocio() {
+      const mod = document.getElementById("modalPrimoAccessoScheda");
+      if (!mod) return true;
+      const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+      if (!attivo || !isPrivacyAccettata()) {
+        mod.classList.add("nascosto");
+        return true;
+      }
+      if (isSchedaSocioCompleta(attivo)) {
+        mod.classList.add("nascosto");
+        return true;
+      }
+      const err = document.getElementById("errorePrimoAccessoScheda");
+      if (err) {
+        err.textContent = "";
+        err.classList.add("nascosto");
+      }
+      document.getElementById("paNome").value = attivo.nome || "";
+      document.getElementById("paEmail").value = attivo.email || "";
+      document.getElementById("paTelefono").value = attivo.telefono || "";
+      document.getElementById("paCamper").value = (attivo.camper && attivo.camper.toLowerCase() !== "da inserire") ? attivo.camper : "";
+      document.getElementById("paTarga").value = attivo.targa || "";
+      document.getElementById("paLunghezza").value = attivo.lunghezza || "";
+      document.getElementById("paLarghezza").value = attivo.larghezza || "";
+      document.getElementById("paAltezza").value = attivo.altezza || "";
+      document.getElementById("paNuovaPassword").value = "";
+      mod.classList.remove("nascosto");
+      return false;
+    }
+
+    function salvaSchedaPrimoAccesso(e) {
+      e.preventDefault();
+      const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+      if (!attivo) return;
+      const err = document.getElementById("errorePrimoAccessoScheda");
+      const mostraErrPA = (msg) => {
+        if (err) {
+          err.textContent = msg;
+          err.classList.remove("nascosto");
+        }
+      };
+
+      const nome = document.getElementById("paNome").value.trim();
+      const email = document.getElementById("paEmail").value.trim().toLowerCase();
+      const telefono = document.getElementById("paTelefono").value.trim();
+      const camper = document.getElementById("paCamper").value.trim();
+      const targa = document.getElementById("paTarga").value.trim().toUpperCase();
+      const lunghezza = document.getElementById("paLunghezza").value.trim();
+      const larghezza = document.getElementById("paLarghezza").value.trim();
+      const altezza = document.getElementById("paAltezza").value.trim();
+      const nuovaPwd = document.getElementById("paNuovaPassword").value.trim();
+
+      if (!nome || !email || !email.includes("@") || !telefono || !camper || camper.toLowerCase() === "da inserire" || !targa) {
+        mostraErrPA("Compila tutti i campi obbligatori (Nome, Email valida, Telefono, Modello Camper e Targa).");
+        return;
+      }
+      if (!(Number(lunghezza) > 0) || !(Number(larghezza) > 0) || !(Number(altezza) > 0)) {
+        mostraErrPA("Inserisci tutte e tre le dimensioni del camper (Lunghezza, Larghezza e Altezza in metri).");
+        return;
+      }
+      if (nuovaPwd && nuovaPwd.length < 4) {
+        mostraErrPA("Se scegli una nuova password personale, deve avere almeno 4 caratteri.");
+        return;
+      }
+
+      attivo.nome = nome;
+      attivo.email = email;
+      attivo.telefono = telefono;
+      attivo.camper = camper;
+      attivo.targa = targa;
+      attivo.lunghezza = lunghezza;
+      attivo.larghezza = larghezza;
+      attivo.altezza = altezza;
+      if (nuovaPwd) {
+        attivo.codice = nuovaPwd.toUpperCase();
+      }
+      attivo.schedaCompletata = true;
+
+      if (err) err.classList.add("nascosto");
+      salvaDati();
+      aggiornaTutto();
+      mostraEsito("Scheda socio completata e salvata! Non ti verrà più richiesta ai prossimi accessi.", false);
     }
 
     function accediSocio() {
@@ -1382,7 +1664,7 @@
       }
 
       if (attivo) {
-        document.getElementById("utenteAttivoTesto").textContent = `Autenticato: ${attivo.nome} (${attivo.ruolo || "Socio"}) • ${attivo.camper}`;
+        document.getElementById("utenteAttivoTesto").textContent = `Autenticato: ${attivo.nome}`;
         badgeSess.textContent = `Autenticato: ${attivo.nome}`;
         badgeSess.className = "badge badge-ok";
         titSess.textContent = `🔐 Sessione Attiva — ${attivo.nome}`;
@@ -1402,6 +1684,16 @@
       }
       const ruoloAttivo = attivo ? (attivo.ruolo || "") : "";
       const isDirettivoOAdmin = isPres || ["Presidente", "Vicepresidente", "Direttivo"].includes(ruoloAttivo);
+
+      const navChat = document.getElementById("nav-chat-direttivo");
+      const sezChat = document.getElementById("sez-chat-direttivo");
+      if (navChat) navChat.classList.toggle("nascosto", !isDirettivoOAdmin);
+      if (!isDirettivoOAdmin && sezChat && !sezChat.classList.contains("nascosto")) {
+        sezChat.classList.add("nascosto");
+        document.getElementById("sez-uscite").classList.remove("nascosto");
+        document.getElementById("nav-uscite").classList.add("attivo");
+        if (navChat) navChat.classList.remove("attivo");
+      }
 
       const boxCloud = document.getElementById("boxCloudSync");
       if (boxCloud) {
@@ -1440,9 +1732,13 @@
           : `Effettua prima l'<strong>accesso socio</strong> in alto per pubblicare nuovi messaggi in bacheca.`;
       }
 
-      renderUscite(isPres, attivo);
+      verificaSchedaObbligatoriaSocio();
+            renderUscite(isPres, attivo);
       renderBacheca(isPres, attivo);
       renderSoci(isPres, attivo);
+      if (isDirettivoOAdmin) {
+        renderChatDirettivo();
+      }
       if (isPres) {
         renderCassa();
         renderLogAccessi();
@@ -1631,7 +1927,7 @@
   </div>
   <div class="intestazione">
     <div>
-      <h1>🚐 Camper Club Amici Insieme— ${esc(titoloDocumento)}</h1>
+      <h1>🚐 Camper Club Amici Insieme — ${esc(titoloDocumento)}</h1>
       <p>Documento generato il ${esc(oggi)}</p>
     </div>
   </div>
@@ -1790,6 +2086,96 @@
       salvaDati();
       renderLogAccessi();
       mostraEsito("Log degli accessi svuotato.", false);
+    }
+
+    function renderChatDirettivo() {
+      const box = document.getElementById("elencoChatDirettivo");
+      if (!box) return;
+      const lista = Array.isArray(dati.chatDirettivo) ? dati.chatDirettivo : [];
+      const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+      const mioId = attivo ? attivo.id : "";
+
+      if (lista.length === 0) {
+        box.innerHTML = `<p class="nota">Nessun messaggio nella chat del Direttivo. Scrivi qui sotto per iniziare.</p>`;
+        return;
+      }
+
+      box.innerHTML = lista.map(m => {
+        const isMio = mioId && m.autoreId === mioId;
+        return `<div class="chat-msg ${isMio ? "chat-msg-mio" : ""}">
+          <div class="chat-meta">
+            <span><strong>${esc(m.autoreNome || "Direttivo")}</strong> (${esc(m.autoreRuolo || "Direttivo")})</span>
+            <span>${esc(formattaDataOraIso(m.timestamp))}</span>
+          </div>
+          <div style="font-size:0.9rem;white-space:pre-line;">${esc(m.testo)}</div>
+          <div style="text-align:right;margin-top:4px;">
+            <button type="button" class="btn-rosso" style="padding:2px 7px;font-size:0.72rem;" onclick="eliminaMessaggioChatDirettivo('${esc(m.id)}')">Elimina</button>
+          </div>
+        </div>`;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function inviaMessaggioChatDirettivo(e) {
+      e.preventDefault();
+      const attivoCheck = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+      const ruoloCheck = attivoCheck ? (attivoCheck.ruolo || "") : "";
+      const autorizzatoChat = Boolean(dati.presidenteAttivo) || ["Presidente", "Vicepresidente", "Direttivo"].includes(ruoloCheck);
+      if (!autorizzatoChat) {
+        mostraEsito("La chat è riservata a Presidente, Vicepresidente e Direttivo autenticati.", true);
+        return;
+      }
+      const inp = document.getElementById("inputChatDirettivo");
+      const testo = (inp ? inp.value : "").trim();
+      if (!testo) return;
+
+      const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+      const autoreId = attivo ? attivo.id : "PRES";
+      const autoreNome = attivo ? attivo.nome : "Presidente";
+      const autoreRuolo = attivo ? (attivo.ruolo || "Presidente") : "Presidente";
+
+      if (!Array.isArray(dati.chatDirettivo)) dati.chatDirettivo = [];
+      dati.chatDirettivo.push({
+        id: "CD-" + Date.now() + "-" + Math.floor(Math.random() * 100),
+        autoreId,
+        autoreNome,
+        autoreRuolo,
+        testo,
+        timestamp: new Date().toISOString()
+      });
+      if (dati.chatDirettivo.length > 200) {
+        dati.chatDirettivo = dati.chatDirettivo.slice(-200);
+      }
+      if (inp) inp.value = "";
+      salvaDati();
+      renderChatDirettivo();
+    }
+
+    function eliminaMessaggioChatDirettivo(id) {
+      if (!dati.presidenteAttivo) return;
+      dati.chatDirettivo = (dati.chatDirettivo || []).filter(m => m.id !== id);
+      salvaDati();
+      renderChatDirettivo();
+    }
+
+    function svuotaChatDirettivo() {
+      if (!dati.presidenteAttivo) return;
+      dati.chatDirettivo = [];
+      salvaDati();
+      renderChatDirettivo();
+      mostraEsito("Chat riservata del Direttivo svuotata.", false);
+    }
+
+    function stampaChatDirettivo() {
+      const lista = Array.isArray(dati.chatDirettivo) ? dati.chatDirettivo : [];
+      const righe = lista.length === 0
+        ? `<tr><td colspan="3">Nessun messaggio presente nella chat del Direttivo.</td></tr>`
+        : lista.map(m => `<tr>
+            <td>${esc(formattaDataOraIso(m.timestamp))}</td>
+            <td><strong>${esc(m.autoreNome)}</strong> (${esc(m.autoreRuolo || "Direttivo")})</td>
+            <td style="white-space:pre-line;">${esc(m.testo)}</td>
+          </tr>`).join("");
+      apriFinestraStampa("Chat Riservata Direttivo", `<p>Totale messaggi: <strong>${lista.length}</strong></p><table><thead><tr><th>Data e Ora</th><th>Membro Direttivo</th><th>Messaggio</th></tr></thead><tbody>${righe}</tbody></table>`);
     }
 
     function stampaLogAccessi() {
@@ -2025,8 +2411,19 @@
         lunghezza: document.getElementById("sLunghezza").value.trim(),
         larghezza: document.getElementById("sLarghezza").value.trim(),
         altezza: document.getElementById("sAltezza").value.trim(),
-        quotaPagata: quotaNuova
+        quotaPagata: quotaNuova,
+        schedaCompletata: false
       };
+      record.schedaCompletata = Boolean(
+        record.nome &&
+        record.email && record.email.includes("@") &&
+        record.telefono &&
+        record.camper && record.camper.toLowerCase() !== "da inserire" &&
+        record.targa &&
+        Number(record.lunghezza) > 0 &&
+        Number(record.larghezza) > 0 &&
+        Number(record.altezza) > 0
+      );
 
       let aggiuntaCassa = false;
       if (idModifica) {
