@@ -828,6 +828,79 @@
     </div>
   </div>
 
+  <div id="modalModificaBacheca" class="modal-overlay nascosto" onclick="if(event.target===this)chiudiModificaBacheca()">
+    <div class="modal-card" style="max-width: 520px; max-height: 90vh; overflow-y: auto;">
+      <h3>✏️ Modifica Avviso in Bacheca</h3>
+      <form id="formModificaBacheca" onsubmit="salvaModificaBacheca(event)" class="form-griglia">
+        <input type="hidden" id="mbId" />
+        <div class="campo" style="grid-column: 1 / -1;">
+          <label for="mbTitolo">Titolo avviso *</label>
+          <input type="text" id="mbTitolo" required />
+        </div>
+        <div class="campo" style="grid-column: 1 / -1;">
+          <label for="mbCategoria">Categoria *</label>
+          <select id="mbCategoria">
+            <option value="Comunicazione Club">📢 Comunicazione Club</option>
+            <option value="Proposta Uscita">🗺️ Proposta Uscita / Itinerario</option>
+            <option value="Consigli & Tecnica">🔧 Consigli & Tecnica Camper</option>
+            <option value="Mercatino Soci">🏷️ Mercatino & Scambio tra Soci</option>
+          </select>
+        </div>
+        <div class="campo" style="grid-column: 1 / -1;">
+          <label for="mbTesto">Messaggio *</label>
+          <textarea id="mbTesto" required></textarea>
+        </div>
+        <div class="campo" style="grid-column: 1 / -1;">
+          <label for="mbFile">📎 Sostituisci allegato (opzionale, max 2 MB)</label>
+          <input type="file" id="mbFile" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" />
+          <p class="nota" id="mbAllegatoAttuale"></p>
+        </div>
+        <div class="azioni" style="grid-column: 1 / -1; justify-content: flex-end;">
+          <button type="button" class="btn-chiaro" onclick="chiudiModificaBacheca()">Annulla</button>
+          <button type="submit" class="btn-verde">💾 Salva modifiche</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modalModificaUscita" class="modal-overlay nascosto" onclick="if(event.target===this)chiudiModificaUscita()">
+    <div class="modal-card" style="max-width: 520px; max-height: 90vh; overflow-y: auto;">
+      <h3>✏️ Modifica Uscita / Raduno</h3>
+      <form id="formModificaUscita" onsubmit="salvaModificaUscita(event)" class="form-griglia">
+        <input type="hidden" id="muId" />
+        <div class="campo" style="grid-column: 1 / -1;">
+          <label for="muTitolo">Titolo *</label>
+          <input type="text" id="muTitolo" required />
+        </div>
+        <div class="campo">
+          <label for="muData">Dal (Data inizio) *</label>
+          <input type="date" id="muData" required onchange="const f=document.getElementById('muDataFine'); if(f && (!f.value || f.value < this.value)) f.value = this.value;" />
+        </div>
+        <div class="campo">
+          <label for="muDataFine">Al (Data fine) *</label>
+          <input type="date" id="muDataFine" required />
+        </div>
+        <div class="campo" style="grid-column: 1 / -1;">
+          <label for="muLuogo">Luogo / Area sosta *</label>
+          <input type="text" id="muLuogo" required />
+        </div>
+        <div class="campo" style="grid-column: 1 / -1;">
+          <label for="muNote">Note / Programma dettagliato</label>
+          <textarea id="muNote"></textarea>
+        </div>
+        <div class="campo" style="grid-column: 1 / -1;">
+          <label for="muFile">📎 Sostituisci allegato (opzionale, max 2 MB)</label>
+          <input type="file" id="muFile" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.doc,.docx" />
+          <p class="nota" id="muAllegatoAttuale"></p>
+        </div>
+        <div class="azioni" style="grid-column: 1 / -1; justify-content: flex-end;">
+          <button type="button" class="btn-chiaro" onclick="chiudiModificaUscita()">Annulla</button>
+          <button type="submit" class="btn-arancio">💾 Salva modifiche</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="modalPinDatiBase" class="modal-overlay nascosto" onclick="if(event.target===this)chiudiModalPinDatiBase()">
     <div class="modal-card">
       <h3>🔒 Conferma PIN — Dati base</h3>
@@ -856,7 +929,7 @@
         el.textContent = "Errore script: " + (ev && ev.message ? ev.message : "controlla URL/Chiave");
       }
     });
-    const CHIAVE_DATI = "camper_club_cloud_v31";
+    const CHIAVE_DATI = "camper_club_cloud_v33";
     const CHIAVE_CLOUD = "camper_club_supabase_cfg_v1";
 
     const DATI_INIZIALI = {
@@ -1796,6 +1869,7 @@
             <p style="font-size:0.92rem;white-space:pre-line;">${esc(p.testo)}</p>
             ${allegatoBlocco}
             <div class="azioni">
+              ${(idAttivo && p.autoreId === idAttivo) ? `<button type="button" class="btn-chiaro" onclick="apriModificaBacheca('${esc(p.id)}')">✏️ Modifica</button>` : ""}
               ${isPres ? `<button type="button" class="btn-chiaro" onclick="toggleEvidenzaBacheca('${esc(p.id)}')">${p.inEvidenza ? "Rimuovi evidenza" : "📌 Fissa in alto"}</button>` : ""}
               ${puoEliminare ? `<button type="button" class="btn-rosso" onclick="eliminaPostBacheca('${esc(p.id)}')">Elimina</button>` : ""}
             </div>
@@ -1865,6 +1939,160 @@
       salvaDati();
       aggiornaTutto();
       mostraEsito(p.inEvidenza ? "Avviso fissato in alto in bacheca." : "Avviso rimosso dall'evidenza.", false);
+    }
+
+    function apriModificaBacheca(id) {
+      const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+      const p = (dati.bacheca || []).find(x => x.id === id);
+      if (!attivo || !p || p.autoreId !== attivo.id) {
+        mostraEsito("Puoi modificare solo i messaggi creati da te.", true);
+        return;
+      }
+      document.getElementById("mbId").value = p.id;
+      document.getElementById("mbTitolo").value = p.titolo || "";
+      document.getElementById("mbCategoria").value = p.categoria || "Comunicazione Club";
+      document.getElementById("mbTesto").value = p.testo || "";
+      document.getElementById("mbFile").value = "";
+      document.getElementById("mbAllegatoAttuale").textContent = p.fileNome ? `Allegato attuale: ${p.fileNome}` : "Nessun allegato presente";
+      document.getElementById("modalModificaBacheca").classList.remove("nascosto");
+    }
+
+    function chiudiModificaBacheca() {
+      const m = document.getElementById("modalModificaBacheca");
+      if (m) m.classList.add("nascosto");
+    }
+
+    function salvaModificaBacheca(e) {
+      e.preventDefault();
+      const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+      const id = document.getElementById("mbId").value;
+      const idx = (dati.bacheca || []).findIndex(x => x.id === id);
+      if (!attivo || idx < 0 || dati.bacheca[idx].autoreId !== attivo.id) {
+        mostraEsito("Operazione non consentita.", true);
+        return;
+      }
+      const corrente = dati.bacheca[idx];
+      const titolo = document.getElementById("mbTitolo").value.trim();
+      const categoria = document.getElementById("mbCategoria").value;
+      const testo = document.getElementById("mbTesto").value.trim();
+      const fileInput = document.getElementById("mbFile");
+      const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+
+      const applicaSalvataggio = (fileNome, fileTipo, fileDataUrl) => {
+        const backup = { ...corrente };
+        dati.bacheca[idx] = {
+          ...corrente,
+          titolo,
+          categoria,
+          testo,
+          fileNome,
+          fileTipo,
+          fileDataUrl
+        };
+        if (salvaDati()) {
+          chiudiModificaBacheca();
+          aggiornaTutto();
+          mostraEsito("Avviso aggiornato in Bacheca.", false);
+        } else {
+          dati.bacheca[idx] = backup;
+        }
+      };
+
+      if (file) {
+        if (file.size > 2.2 * 1024 * 1024) {
+          mostraEsito("Il file supera i 2 MB. Scegli un PDF o un'immagine più leggera.", true);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => applicaSalvataggio(file.name, file.type, reader.result);
+        reader.onerror = () => mostraEsito("Impossibile leggere il file selezionato.", true);
+        reader.readAsDataURL(file);
+      } else {
+        applicaSalvataggio(corrente.fileNome || "", corrente.fileTipo || "", corrente.fileDataUrl || "");
+      }
+    }
+
+    function apriModificaUscita(id) {
+      const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+      const u = (dati.uscite || []).find(x => x.id === id);
+      const puoModUscita = Boolean(dati.presidenteAttivo) || (attivo && (u.autoreId === attivo.id || (!u.autoreId && dati.autenticato)));
+      if (!u || !puoModUscita) {
+        mostraEsito("Puoi modificare solo le uscite create da te (oppure sblocca la modalità Presidente).", true);
+        return;
+      }
+      document.getElementById("muId").value = u.id;
+      document.getElementById("muTitolo").value = u.titolo || "";
+      document.getElementById("muData").value = u.data || "";
+      document.getElementById("muDataFine").value = u.dataFine || u.data || "";
+      document.getElementById("muLuogo").value = u.luogo || "";
+      document.getElementById("muNote").value = u.note || "";
+      document.getElementById("muFile").value = "";
+      document.getElementById("muAllegatoAttuale").textContent = u.fileNome ? `Allegato attuale: ${u.fileNome}` : "Nessun allegato presente";
+      document.getElementById("modalModificaUscita").classList.remove("nascosto");
+    }
+
+    function chiudiModificaUscita() {
+      const m = document.getElementById("modalModificaUscita");
+      if (m) m.classList.add("nascosto");
+    }
+
+    function salvaModificaUscita(e) {
+      e.preventDefault();
+      const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+      const id = document.getElementById("muId").value;
+      const idx = (dati.uscite || []).findIndex(x => x.id === id);
+      const puoSalvUscita = Boolean(dati.presidenteAttivo) || (attivo && idx >= 0 && (dati.uscite[idx].autoreId === attivo.id || (!dati.uscite[idx].autoreId && dati.autenticato)));
+      if (idx < 0 || !puoSalvUscita) {
+        mostraEsito("Operazione non consentita.", true);
+        return;
+      }
+      const corrente = dati.uscite[idx];
+      const titolo = document.getElementById("muTitolo").value.trim();
+      const data = document.getElementById("muData").value;
+      const dataFine = document.getElementById("muDataFine").value || data;
+      if (data && dataFine && dataFine < data) {
+        mostraEsito("La data di fine (Al) non può essere precedente alla data di inizio (Dal).", true);
+        return;
+      }
+      const luogo = document.getElementById("muLuogo").value.trim();
+      const note = document.getElementById("muNote").value.trim();
+      const fileInput = document.getElementById("muFile");
+      const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+
+      const applicaSalvataggio = (fileNome, fileTipo, fileDataUrl) => {
+        const backup = { ...corrente };
+        dati.uscite[idx] = {
+          ...corrente,
+          titolo,
+          data,
+          dataFine,
+          luogo,
+          note,
+          fileNome,
+          fileTipo,
+          fileDataUrl
+        };
+        if (salvaDati()) {
+          chiudiModificaUscita();
+          aggiornaTutto();
+          mostraEsito("Uscita aggiornata.", false);
+        } else {
+          dati.uscite[idx] = backup;
+        }
+      };
+
+      if (file) {
+        if (file.size > 2.2 * 1024 * 1024) {
+          mostraEsito("Il file supera i 2 MB. Scegli un PDF o un'immagine più leggera.", true);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => applicaSalvataggio(file.name, file.type, reader.result);
+        reader.onerror = () => mostraEsito("Impossibile leggere il file selezionato.", true);
+        reader.readAsDataURL(file);
+      } else {
+        applicaSalvataggio(corrente.fileNome || "", corrente.fileTipo || "", corrente.fileDataUrl || "");
+      }
     }
 
     function eliminaPostBacheca(id) {
@@ -2271,7 +2499,7 @@
         const allegatoBlocco = u.fileDataUrl
           ? `<div class="allegato-box"><span>📎 <strong>${esc(u.fileNome || "Programma allegato")}</strong></span><button type="button" class="btn-chiaro" onclick="apriAllegatoGenerico('${esc(u.id)}', 'uscite')">Apri / Stampa file</button></div>`
           : "";
-        return `<div class="scheda"><div class="scheda-top"><div><h3>${esc(u.titolo)}</h3><p class="nota">📅 ${esc(formattaPeriodoUscita(u))} • 📍 ${esc(u.luogo)}</p></div><span class="badge ${ioPartecipo ? "badge-ok" : "badge-no"}">${socioAutenticato ? (ioPartecipo ? "Confermato" : "Non confermato") : "Accedi per aderire"}</span></div>${u.note ? `<p style="font-size:0.9rem;white-space:pre-line;">${esc(u.note)}</p>` : ""}${allegatoBlocco}<div class="misure-box">🚐 Equipaggi (${part.length}): <strong>${testoEquipaggi}</strong></div><div class="azioni"><button type="button" class="btn-verde" onclick="togglePartecipazione('${esc(u.id)}')">${socioAutenticato ? (ioPartecipo ? "Annulla adesione" : "Confermo partecipazione") : "🔒 Accedi per confermare"}</button><button type="button" class="btn-chiaro" onclick="stampaSingolaUscita('${esc(u.id)}')">🖨️ Stampa Scheda</button>${isPres ? `<button type="button" class="btn-rosso" onclick="eliminaUscita('${esc(u.id)}')">Elimina</button>` : ""}</div></div>`;
+        return `<div class="scheda"><div class="scheda-top"><div><h3>${esc(u.titolo)}</h3><p class="nota">📅 ${esc(formattaPeriodoUscita(u))} • 📍 ${esc(u.luogo)}</p></div><span class="badge ${ioPartecipo ? "badge-ok" : "badge-no"}">${socioAutenticato ? (ioPartecipo ? "Confermato" : "Non confermato") : "Accedi per aderire"}</span></div>${u.note ? `<p style="font-size:0.9rem;white-space:pre-line;">${esc(u.note)}</p>` : ""}${allegatoBlocco}<div class="misure-box">🚐 Equipaggi (${part.length}): <strong>${testoEquipaggi}</strong></div><div class="azioni"><button type="button" class="btn-verde" onclick="togglePartecipazione('${esc(u.id)}')">${socioAutenticato ? (ioPartecipo ? "Annulla adesione" : "Confermo partecipazione") : "🔒 Accedi per confermare"}</button>${((idAttivo && u.autoreId === idAttivo) || isPres || (socioAutenticato && !u.autoreId)) ? `<button type="button" class="btn-chiaro" onclick="apriModificaUscita('${esc(u.id)}')">✏️ Modifica</button>` : ""}<button type="button" class="btn-chiaro" onclick="stampaSingolaUscita('${esc(u.id)}')">🖨️ Stampa Scheda</button>${isPres ? `<button type="button" class="btn-rosso" onclick="eliminaUscita('${esc(u.id)}')">Elimina</button>` : ""}</div></div>`;
       }).join("");
     }
 
@@ -2306,9 +2534,12 @@
 
       const completaInserimento = (fileNome, fileTipo, fileDataUrl) => {
         const partIniziali = (dati.autenticato && dati.socioAttivoId) ? [dati.socioAttivoId] : [];
+        const autoreUscita = (dati.autenticato && dati.socioAttivoId) ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
         dati.uscite.unshift({
           id: "U-" + Date.now(),
           titolo, data, dataFine, luogo, note,
+          autoreId: autoreUscita ? autoreUscita.id : "",
+          autoreNome: autoreUscita ? autoreUscita.nome : "",
           fileNome: fileNome || "",
           fileTipo: fileTipo || "",
           fileDataUrl: fileDataUrl || "",
