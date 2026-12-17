@@ -991,7 +991,7 @@
         el.textContent = "Errore script: " + (ev && ev.message ? ev.message : "controlla URL/Chiave");
       }
     });
-    const CHIAVE_DATI = "camper_club_cloud_v34";
+    const CHIAVE_DATI = "camper_club_cloud_v35";
     const CHIAVE_CLOUD = "camper_club_supabase_cfg_v1";
 
     const DATI_INIZIALI = {
@@ -1405,6 +1405,13 @@
     }
 
     function sbloccaPresidenteConPin() {
+      const attivoPres = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+      if (!attivoPres) {
+        mostraEsito("Per sbloccare la modalità Presidente devi prima effettuare il log on come socio in alto.", true);
+        const inpCred = document.getElementById("inputCredenziale");
+        if (inpCred) inpCred.focus();
+        return;
+      }
       const input = document.getElementById("inputPinPresidente");
       const inserito = (input ? input.value : "").trim();
       const pinCorretto = String(dati.pinPresidente || "1234").trim();
@@ -1413,8 +1420,7 @@
         return;
       }
       if (inserito !== pinCorretto) {
-        const attivoErr = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
-        registraEventoAccesso(attivoErr ? attivoErr.nome : "Utente non autenticato", "Tentativo fallito", "PIN Presidente errato");
+        registraEventoAccesso(attivoPres.nome, "Tentativo fallito", "PIN Presidente errato");
         salvaDati();
         mostraEsito("PIN errato. Riprova.", true);
         if (input) {
@@ -1425,13 +1431,12 @@
       }
       dati.presidenteAttivo = true;
       try { window.sessionStorage.setItem("camper_club_pres_session", "1"); } catch (e) {}
-      const attivoPres = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
-      registraEventoAccesso(attivoPres ? attivoPres.nome : "Presidente", "Sblocco Presidente", "PIN verificato");
+      registraEventoAccesso(attivoPres.nome, "Sblocco Presidente", `PIN verificato • Ruolo: ${attivoPres.ruolo || "Socio"}`);
       registraAttivitaUtente();
       if (input) input.value = "";
       salvaDati();
       aggiornaTutto();
-      mostraEsito("Modalità Presidente sbloccata.", false);
+      mostraEsito(`Modalità Presidente sbloccata da ${attivoPres.nome}.`, false);
     }
 
     function bloccaPresidente() {
@@ -1852,15 +1857,19 @@
       const statoPinTxt = document.getElementById("statoPinPresidenteTesto");
 
       if (badgePin) {
-        badgePin.textContent = isPres ? "🔓 Sbloccata" : "🔒 Bloccata";
+        badgePin.textContent = isPres ? "🔓 Sbloccata" : (attivo ? "🔒 Bloccata" : "🔐 Log on richiesto");
         badgePin.className = isPres ? "badge badge-ok" : "badge badge-no";
       }
-      if (boxSblocco) boxSblocco.classList.toggle("nascosto", isPres);
+      if (boxSblocco) boxSblocco.classList.toggle("nascosto", isPres || !attivo);
       if (boxControlli) boxControlli.classList.toggle("nascosto", !isPres);
       if (statoPinTxt) {
-        statoPinTxt.textContent = isPres
-          ? "Accesso Presidente attivo: puoi gestire cassa, soci, quote, avvisi in evidenza e uscite."
-          : "Protetta da PIN. Inserisci il PIN per sbloccare cassa, gestione soci, quote e uscite.";
+        if (isPres) {
+          statoPinTxt.innerHTML = `Accesso Presidente attivo (operatore: <strong>${esc(attivo ? attivo.nome : "Non identificato")}</strong>): puoi gestire cassa, soci, quote, avvisi in evidenza e uscite.`;
+        } else if (!attivo) {
+          statoPinTxt.innerHTML = "Per accedere con PIN alla sezione Presidente devi prima effettuare il <strong>log on come socio</strong> in alto, così da tracciare chi sta operando.";
+        } else {
+          statoPinTxt.innerHTML = `Loggato come <strong>${esc(attivo.nome)}</strong>. Inserisci il PIN per sbloccare cassa, gestione soci, quote e uscite.`;
+        }
       }
       document.getElementById("pannelloPresidente").classList.toggle("nascosto", !isPres);
 
