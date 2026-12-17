@@ -361,6 +361,55 @@
     .chat-form input {
       flex: 1;
     }
+
+    /* Accordion compatti sezione Presidente */
+    details.pres-accordion {
+      background: var(--bianco);
+      border: 1px solid var(--bordo);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+    details.pres-accordion > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 13px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--verde-scuro);
+      background: #f6f9f6;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+    }
+    details.pres-accordion > summary::-webkit-details-marker {
+      display: none;
+    }
+    details.pres-accordion > summary::after {
+      content: "▼";
+      font-size: 0.78rem;
+      color: var(--verde);
+      transition: transform 0.2s ease;
+    }
+    details.pres-accordion[open] > summary::after {
+      transform: rotate(180deg);
+    }
+    details.pres-accordion[open] > summary {
+      border-bottom: 1px solid var(--bordo);
+      background: #edf4ef;
+    }
+    .pres-acc-body {
+      padding: 14px;
+    }
+    .pres-acc-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
     .nascosto { display: none !important; }
   </style>
 </head>
@@ -618,128 +667,141 @@
       </div>
 
       <div id="pannelloPresidente" class="nascosto">
-
-        <div class="scheda" style="margin-bottom: 16px;">
-          <div class="scheda-top">
-            <h3>💶 Cassa del Club — Entrate & Uscite</h3>
-            <button type="button" class="btn-verde" onclick="stampaRegistroCassa()">🖨️ Stampa Registro Cassa</button>
-          </div>
-          <div class="cassa-kpi">
-            <div class="kpi-box"><span>Totale Entrate</span><strong id="cassaEntrate" class="cifra-ent">0,00 €</strong></div>
-            <div class="kpi-box"><span>Totale Uscite</span><strong id="cassaUscite" class="cifra-usc">0,00 €</strong></div>
-            <div class="kpi-box"><span>Saldo Cassa</span><strong id="cassaSaldo">0,00 €</strong></div>
-          </div>
-
-          <form onsubmit="aggiungiMovimentoCassa(event)" class="form-griglia" style="margin-bottom: 12px;">
-            <div class="campo">
-              <label for="cTipo">Tipo movimento *</label>
-              <select id="cTipo">
-                <option value="Entrata">Entrata (+)</option>
-                <option value="Uscita">Uscita (-)</option>
-              </select>
-            </div>
-            <div class="campo">
-              <label for="cImporto">Importo (€) *</label>
-              <input type="number" id="cImporto" step="0.01" min="0.01" required placeholder="Es. 40.00" />
-            </div>
-            <div class="campo">
-              <label for="cData">Data *</label>
-              <input type="date" id="cData" required />
-            </div>
-            <div class="campo">
-              <label for="cCausale">Causale / Descrizione *</label>
-              <input type="text" id="cCausale" required placeholder="Es. Quota socio / Caparra area sosta" />
-            </div>
-            <div class="azioni" style="grid-column: 1 / -1;">
-              <button type="submit" class="btn-verde">Registra Movimento</button>
-            </div>
-          </form>
-
-          <div id="elencoMovimentiCassa" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div class="pres-acc-toolbar">
+          <button type="button" class="btn-chiaro" onclick="espandiTuttoPresidente(true)">📂 Espandi tutto</button>
+          <button type="button" class="btn-chiaro" onclick="espandiTuttoPresidente(false)">📁 Compatta tutto</button>
         </div>
 
-        <div class="scheda" style="margin-bottom: 16px;">
-          <div class="scheda-top">
-            <div>
-              <h3>🕵️ Log degli Accessi</h3>
+        <details class="pres-accordion" id="acc-cassa" open>
+          <summary><span>💶 Cassa del Club — Entrate &amp; Uscite</span></summary>
+          <div class="pres-acc-body">
+            <div class="scheda-top" style="margin-bottom:10px;">
+              <span class="nota">Registra quote, spese e stampa il bilancio di cassa.</span>
+              <button type="button" class="btn-verde" onclick="stampaRegistroCassa()">🖨️ Stampa Registro Cassa</button>
+            </div>
+            <div class="cassa-kpi">
+              <div class="kpi-box"><span>Totale Entrate</span><strong id="cassaEntrate" class="cifra-ent">0,00 €</strong></div>
+              <div class="kpi-box"><span>Totale Uscite</span><strong id="cassaUscite" class="cifra-usc">0,00 €</strong></div>
+              <div class="kpi-box"><span>Saldo Cassa</span><strong id="cassaSaldo">0,00 €</strong></div>
+            </div>
+
+            <form onsubmit="aggiungiMovimentoCassa(event)" class="form-griglia" style="margin-bottom: 12px;">
+              <div class="campo">
+                <label for="cTipo">Tipo movimento *</label>
+                <select id="cTipo">
+                  <option value="Entrata">Entrata (+)</option>
+                  <option value="Uscita">Uscita (-)</option>
+                </select>
+              </div>
+              <div class="campo">
+                <label for="cImporto">Importo (€) *</label>
+                <input type="number" id="cImporto" step="0.01" min="0.01" required placeholder="Es. 40.00" />
+              </div>
+              <div class="campo">
+                <label for="cData">Data *</label>
+                <input type="date" id="cData" required />
+              </div>
+              <div class="campo">
+                <label for="cCausale">Causale / Descrizione *</label>
+                <input type="text" id="cCausale" required placeholder="Es. Quota socio / Caparra area sosta" />
+              </div>
+              <div class="azioni" style="grid-column: 1 / -1;">
+                <button type="submit" class="btn-verde">Registra Movimento</button>
+              </div>
+            </form>
+
+            <div id="elencoMovimentiCassa" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+        </details>
+
+        <details class="pres-accordion" id="acc-nuovo-socio">
+          <summary><span id="titoloFormSocio">➕ Aggiungi / Modifica Socio</span></summary>
+          <div class="pres-acc-body">
+            <form id="formSocio" onsubmit="salvaSocio(event)" class="form-griglia">
+              <input type="hidden" id="socioModificaId" />
+              <div class="campo"><label for="sNome">Nome e Cognome *</label><input type="text" id="sNome" required placeholder="Es. Marco Rossi" /></div>
+              <div class="campo"><label for="sEmail">Email *</label><input type="email" id="sEmail" required placeholder="Es. marco.rossi@esempio.it" /></div>
+              <div class="campo"><label for="sCodice">Password / Codice accesso socio</label><input type="text" id="sCodice" placeholder="Es. MARCO01 o password (auto se vuoto)" /></div>
+              <div class="campo"><label for="sTelefono">Telefono *</label><input type="tel" id="sTelefono" required placeholder="Es. 3331234567" /></div>
+              <div class="campo">
+                <label for="sRuolo">Ruolo</label>
+                <select id="sRuolo">
+                  <option value="Socio">Socio</option>
+                  <option value="Direttivo">Direttivo</option>
+                  <option value="Vicepresidente">Vicepresidente</option>
+                  <option value="Presidente">Presidente</option>
+                </select>
+              </div>
+              <div class="campo"><label for="sCamper">Modello Camper *</label><input type="text" id="sCamper" required placeholder="Es. Semintegrale Ducato" /></div>
+              <div class="campo"><label for="sTarga">Targa</label><input type="text" id="sTarga" placeholder="Es. EM123AB" /></div>
+              <div class="campo">
+                <label for="sQuota">Quota annuale</label>
+                <select id="sQuota">
+                  <option value="Sì">Pagata</option>
+                  <option value="No">Da saldare</option>
+                </select>
+              </div>
+              <div class="campo"><label for="sImportoQuota">Importo quota in cassa (€)</label><input type="number" id="sImportoQuota" step="0.01" min="0" value="40.00" /></div>
+              <div class="campo" style="grid-column: 1 / -1;">
+                <label>Dimensioni Camper (in metri)</label>
+                <div class="tre-caselle">
+                  <div class="campo"><label for="sLunghezza">Lunghezza (m)</label><input type="number" id="sLunghezza" step="0.01" min="0" max="20" placeholder="Es. 7.20" /></div>
+                  <div class="campo"><label for="sLarghezza">Larghezza (m)</label><input type="number" id="sLarghezza" step="0.01" min="0" max="5" placeholder="Es. 2.35" /></div>
+                  <div class="campo"><label for="sAltezza">Altezza (m)</label><input type="number" id="sAltezza" step="0.01" min="0" max="6" placeholder="Es. 3.05" /></div>
+                </div>
+              </div>
+              <div class="azioni" style="grid-column: 1 / -1;">
+                <button type="submit" id="btnSalvaSocio" class="btn-verde">Salva Socio</button>
+                <button type="button" id="btnAnnullaModifica" class="btn-chiaro nascosto" onclick="resetFormSocio()">Annulla modifica</button>
+              </div>
+            </form>
+          </div>
+        </details>
+
+        <details class="pres-accordion" id="acc-gestione-soci">
+          <summary><span>✏️ Gestisci Soci Esistenti</span></summary>
+          <div class="pres-acc-body">
+            <div class="scheda-top" style="margin-bottom:8px;">
+              <p class="nota">Clicca su <strong>Modifica</strong> per caricare i dati del socio nel modulo e correggerli.</p>
+              <button type="button" class="btn-chiaro" onclick="stampaListaSoci()">🖨️ Stampa Lista Soci</button>
+            </div>
+            <div id="elencoGestioneSoci" style="display:flex;flex-direction:column;gap:8px;margin-top:6px;"></div>
+          </div>
+        </details>
+
+        <details class="pres-accordion" id="acc-nuova-uscita">
+          <summary><span>📅 Nuova Uscita / Raduno</span></summary>
+          <div class="pres-acc-body">
+            <form onsubmit="aggiungiUscita(event)" class="form-griglia">
+              <div class="campo"><label for="uTitolo">Titolo *</label><input type="text" id="uTitolo" required placeholder="Es. Raduno al Lago" /></div>
+              <div class="campo"><label for="uData">Dal (Data inizio) *</label><input type="date" id="uData" required onchange="const f=document.getElementById('uDataFine'); if(f && (!f.value || f.value < this.value)) f.value = this.value;" /></div>
+              <div class="campo"><label for="uDataFine">Al (Data fine) *</label><input type="date" id="uDataFine" required /></div>
+              <div class="campo"><label for="uLuogo">Luogo / Area sosta *</label><input type="text" id="uLuogo" required placeholder="Es. Area Camper Peschiera" /></div>
+              <div class="campo" style="grid-column: 1 / -1;"><label for="uNote">Note / Programma dettagliato</label><textarea id="uNote" placeholder="Dettagli dell'uscita, orari, costi, ristorante..."></textarea></div>
+              <div class="campo" style="grid-column: 1 / -1;">
+                <label for="uFile">📎 Allega file programma / locandina (PDF, immagine o testo - opzionale, max 2 MB)</label>
+                <input type="file" id="uFile" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.doc,.docx" />
+              </div>
+              <div class="azioni" style="grid-column: 1 / -1;">
+                <button type="submit" class="btn-arancio">Pubblica Uscita</button>
+              </div>
+            </form>
+          </div>
+        </details>
+
+        <details class="pres-accordion" id="acc-log-accessi">
+          <summary><span>🕵️ Log degli Accessi</span></summary>
+          <div class="pres-acc-body">
+            <div class="scheda-top" style="margin-bottom:8px;">
               <p class="nota">Cronologia degli ultimi 100 accessi e uscite (sincronizzata anche su Supabase).</p>
-            </div>
-            <div class="azioni" style="padding-top:0;">
-              <button type="button" class="btn-chiaro" onclick="stampaLogAccessi()">🖨️ Stampa Log</button>
-              <button type="button" class="btn-rosso" onclick="svuotaLogAccessi()">🗑️ Svuota Log</button>
-            </div>
-          </div>
-          <div id="elencoLogAccessi" style="display:flex;flex-direction:column;gap:6px;max-height:320px;overflow-y:auto;"></div>
-        </div>
-
-        <div class="scheda" style="margin-bottom: 16px;">
-          <h3 id="titoloFormSocio">➕ Aggiungi Nuovo Socio</h3>
-          <form id="formSocio" onsubmit="salvaSocio(event)" class="form-griglia">
-            <input type="hidden" id="socioModificaId" />
-            <div class="campo"><label for="sNome">Nome e Cognome *</label><input type="text" id="sNome" required placeholder="Es. Marco Rossi" /></div>
-            <div class="campo"><label for="sEmail">Email *</label><input type="email" id="sEmail" required placeholder="Es. marco.rossi@esempio.it" /></div>
-            <div class="campo"><label for="sCodice">Password / Codice accesso socio</label><input type="text" id="sCodice" placeholder="Es. MARCO01 o password (auto se vuoto)" /></div>
-            <div class="campo"><label for="sTelefono">Telefono *</label><input type="tel" id="sTelefono" required placeholder="Es. 3331234567" /></div>
-            <div class="campo">
-              <label for="sRuolo">Ruolo</label>
-              <select id="sRuolo">
-                <option value="Socio">Socio</option>
-                <option value="Direttivo">Direttivo</option>
-                <option value="Vicepresidente">Vicepresidente</option>
-                <option value="Presidente">Presidente</option>
-              </select>
-            </div>
-            <div class="campo"><label for="sCamper">Modello Camper *</label><input type="text" id="sCamper" required placeholder="Es. Semintegrale Ducato" /></div>
-            <div class="campo"><label for="sTarga">Targa</label><input type="text" id="sTarga" placeholder="Es. EM123AB" /></div>
-            <div class="campo">
-              <label for="sQuota">Quota annuale</label>
-              <select id="sQuota">
-                <option value="Sì">Pagata</option>
-                <option value="No">Da saldare</option>
-              </select>
-            </div>
-            <div class="campo"><label for="sImportoQuota">Importo quota in cassa (€)</label><input type="number" id="sImportoQuota" step="0.01" min="0" value="40.00" /></div>
-            <div class="campo" style="grid-column: 1 / -1;">
-              <label>Dimensioni Camper (in metri)</label>
-              <div class="tre-caselle">
-                <div class="campo"><label for="sLunghezza">Lunghezza (m)</label><input type="number" id="sLunghezza" step="0.01" min="0" max="20" placeholder="Es. 7.20" /></div>
-                <div class="campo"><label for="sLarghezza">Larghezza (m)</label><input type="number" id="sLarghezza" step="0.01" min="0" max="5" placeholder="Es. 2.35" /></div>
-                <div class="campo"><label for="sAltezza">Altezza (m)</label><input type="number" id="sAltezza" step="0.01" min="0" max="6" placeholder="Es. 3.05" /></div>
+              <div class="azioni" style="padding-top:0;">
+                <button type="button" class="btn-chiaro" onclick="stampaLogAccessi()">🖨️ Stampa Log</button>
+                <button type="button" class="btn-rosso" onclick="svuotaLogAccessi()">🗑️ Svuota Log</button>
               </div>
             </div>
-            <div class="azioni" style="grid-column: 1 / -1;">
-              <button type="submit" id="btnSalvaSocio" class="btn-verde">Salva Socio</button>
-              <button type="button" id="btnAnnullaModifica" class="btn-chiaro nascosto" onclick="resetFormSocio()">Annulla modifica</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="scheda" style="margin-bottom: 16px;">
-          <div class="scheda-top">
-            <h3>✏️ Gestisci Soci Esistenti</h3>
-            <button type="button" class="btn-chiaro" onclick="stampaListaSoci()">🖨️ Stampa Lista Soci</button>
+            <div id="elencoLogAccessi" style="display:flex;flex-direction:column;gap:6px;max-height:320px;overflow-y:auto;"></div>
           </div>
-          <p class="nota">Clicca su <strong>Modifica</strong> per caricare i dati del socio nel modulo qui sopra e correggerli.</p>
-          <div id="elencoGestioneSoci" style="display:flex;flex-direction:column;gap:8px;margin-top:6px;"></div>
-        </div>
-
-        <div class="scheda">
-          <h3>📅 Nuova Uscita / Raduno</h3>
-          <form onsubmit="aggiungiUscita(event)" class="form-griglia">
-            <div class="campo"><label for="uTitolo">Titolo *</label><input type="text" id="uTitolo" required placeholder="Es. Raduno al Lago" /></div>
-            <div class="campo"><label for="uData">Dal (Data inizio) *</label><input type="date" id="uData" required onchange="const f=document.getElementById('uDataFine'); if(f && (!f.value || f.value < this.value)) f.value = this.value;" /></div>
-            <div class="campo"><label for="uDataFine">Al (Data fine) *</label><input type="date" id="uDataFine" required /></div>
-            <div class="campo"><label for="uLuogo">Luogo / Area sosta *</label><input type="text" id="uLuogo" required placeholder="Es. Area Camper Peschiera" /></div>
-            <div class="campo" style="grid-column: 1 / -1;"><label for="uNote">Note / Programma dettagliato</label><textarea id="uNote" placeholder="Dettagli dell'uscita, orari, costi, ristorante..."></textarea></div>
-            <div class="campo" style="grid-column: 1 / -1;">
-              <label for="uFile">📎 Allega file programma / locandina (PDF, immagine o testo - opzionale, max 2 MB)</label>
-              <input type="file" id="uFile" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.doc,.docx" />
-            </div>
-            <div class="azioni" style="grid-column: 1 / -1;">
-              <button type="submit" class="btn-arancio">Pubblica Uscita</button>
-            </div>
-          </form>
-        </div>
+        </details>
       </div>
     </section>
 
@@ -929,7 +991,7 @@
         el.textContent = "Errore script: " + (ev && ev.message ? ev.message : "controlla URL/Chiave");
       }
     });
-    const CHIAVE_DATI = "camper_club_cloud_v33";
+    const CHIAVE_DATI = "camper_club_cloud_v34";
     const CHIAVE_CLOUD = "camper_club_supabase_cfg_v1";
 
     const DATI_INIZIALI = {
@@ -1333,6 +1395,13 @@
         if (elNav) elNav.classList.toggle("attivo", sez === nome);
       });
       aggiornaTutto();
+    }
+
+
+    function espandiTuttoPresidente(apri) {
+      document.querySelectorAll("#pannelloPresidente details.pres-accordion").forEach(d => {
+        d.open = Boolean(apri);
+      });
     }
 
     function sbloccaPresidenteConPin() {
@@ -2696,6 +2765,8 @@
       document.getElementById("btnSalvaSocio").textContent = "Aggiorna Socio";
       document.getElementById("btnAnnullaModifica").classList.remove("nascosto");
       apriSezione("presidente");
+      const accForm = document.getElementById("acc-nuovo-socio");
+      if (accForm) accForm.open = true;
       document.getElementById("formSocio").scrollIntoView({ behavior: "smooth" });
     }
 
