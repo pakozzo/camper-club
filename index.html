@@ -478,19 +478,23 @@
   <main>
     <div id="messaggioEsito" class="avviso-esito nascosto"></div>
 
-    <section id="boxInstallazioneApp" class="scheda" style="margin-bottom: 16px; border-left: 4px solid var(--arancio);">
-      <div class="scheda-top">
-        <div>
-          <h3>📲 Installa Camper Club Amici Insieme su Android e iPhone</h3>
-          <p class="nota">
-            Su <strong>Android (Chrome)</strong>: tocca <strong>Installa App</strong> o i tre puntini in alto → <em>Installa app</em>.
-            Su <strong>iPhone / iPad (Safari)</strong>: tocca il pulsante <strong>Condividi</strong> → <em>Aggiungi alla schermata Home</em>.
-          </p>
+    <section id="boxInstallazioneApp" class="scheda" style="margin-bottom: 12px; padding: 10px 14px; gap: 6px; border-left: 4px solid var(--arancio);">
+      <div class="scheda-top" style="align-items: center;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h3 style="font-size: 0.96rem;">📲 Installa App</h3>
+          <span class="nota" style="font-size: 0.8rem;">Android e iPhone / iPad</span>
         </div>
-        <div class="azioni" style="padding-top:0;">
-          <button type="button" id="btnInstallaPwa" class="btn-arancio nascosto" onclick="avviaInstallazionePwa()">⬇️ Installa App</button>
-          <button type="button" class="btn-chiaro" onclick="nascondiBannerInstallazione()">Nascondi</button>
+        <div class="azioni" style="padding-top:0;gap:6px;">
+          <button type="button" id="btnInstallaPwa" class="btn-arancio nascosto" style="padding:6px 10px;font-size:0.8rem;" onclick="avviaInstallazionePwa()">⬇️ Installa</button>
+          <button type="button" id="btnEspandiInstallazione" class="btn-chiaro" style="padding:6px 10px;font-size:0.8rem;" onclick="toggleEspandiInstallazione()">🔽 Espandi</button>
+          <button type="button" class="btn-chiaro" style="padding:6px 10px;font-size:0.8rem;" onclick="nascondiBannerInstallazione()">Nascondi</button>
         </div>
+      </div>
+      <div id="dettagliInstallazioneApp" class="nascosto" style="padding-top: 6px; border-top: 1px solid var(--bordo);">
+        <p class="nota" style="font-size: 0.82rem;">
+          Su <strong>Android (Chrome)</strong>: tocca <strong>Installa</strong> o i tre puntini in alto → <em>Installa app</em>.<br/>
+          Su <strong>iPhone / iPad (Safari)</strong>: tocca il pulsante <strong>Condividi</strong> → <em>Aggiungi alla schermata Home</em>.
+        </p>
       </div>
     </section>
 
@@ -534,30 +538,36 @@
       </div>
     </section>
 
-    <section class="scheda" style="margin-bottom: 16px;">
-      <div class="scheda-top">
-        <div>
-          <h3 id="statoAutenticazioneTitolo">🔐 Autenticazione Socio</h3>
-          <p class="nota" id="statoAutenticazioneDescr">
-            Seleziona il tuo nome dal menu <strong>Socio</strong> in alto e inserisci la tua <strong>password / codice socio</strong> per visualizzare i dati dei soci, pubblicare in bacheca e confermare le uscite.
-          </p>
+    <section id="boxAutenticazioneSocio" class="scheda" style="margin-bottom: 14px; padding: 11px 14px; gap: 6px;">
+      <div class="scheda-top" style="align-items: center;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h3 id="statoAutenticazioneTitolo" style="font-size: 0.98rem;">🔐 Autenticazione Socio</h3>
+          <span id="badgeSessione" class="badge badge-no">Non autenticato</span>
         </div>
-        <span id="badgeSessione" class="badge badge-no">Non autenticato</span>
+        <div class="azioni" style="padding-top:0;gap:6px;">
+          <button type="button" id="btnEspandiAutenticazione" class="btn-chiaro" style="padding:6px 10px;font-size:0.8rem;" onclick="toggleEspandiAutenticazione()">🔽 Espandi</button>
+        </div>
       </div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:4px;padding-top:8px;border-top:1px solid var(--bordo);">
-        <span class="nota" id="statoPrivacyTesto">🛡️ Informativa privacy: verifica in corso...</span>
-        <button type="button" class="btn-chiaro" onclick="apriInformativaPrivacy()">📄 Leggi Informativa Privacy</button>
-      </div>
+      <div id="dettagliAutenticazioneSocio" class="nascosto" style="padding-top: 6px; border-top: 1px solid var(--bordo);">
+        <p class="nota" id="statoAutenticazioneDescr">
+          Seleziona il tuo nome dal menu <strong>Socio</strong> in alto e inserisci la tua <strong>password / codice socio</strong> per visualizzare i dati dei soci, pubblicare in bacheca e confermare le uscite.
+        </p>
 
-      <div id="boxCambioPasswordSocio" class="pin-box nascosto">
-        <label for="nuovaPasswordSocio" style="font-size:0.84rem;font-weight:700;">🔑 Modifica la tua password personale:</label>
-        <div class="pin-row">
-          <span class="pwd-wrap" style="flex:1;max-width:260px;">
-            <input type="password" id="nuovaPasswordSocio" maxlength="30" placeholder="Nuova password (min. 4 caratteri)" style="max-width:100%;" onkeydown="if(event.key==='Enter'){event.preventDefault();cambiaPasswordPropriaSocio();}" />
-            <button type="button" class="btn-occhio" aria-label="Mostra o nascondi password" onclick="toggleVisibilitaPassword('nuovaPasswordSocio', this)">👁️</button>
-          </span>
-          <button type="button" class="btn-verde" onclick="cambiaPasswordPropriaSocio()">💾 Aggiorna password</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--bordo);">
+          <span class="nota" id="statoPrivacyTesto">🛡️ Informativa privacy: verifica in corso...</span>
+          <button type="button" class="btn-chiaro" onclick="apriInformativaPrivacy()">📄 Leggi Informativa Privacy</button>
+        </div>
+
+        <div id="boxCambioPasswordSocio" class="pin-box nascosto">
+          <label for="nuovaPasswordSocio" style="font-size:0.84rem;font-weight:700;">🔑 Modifica la tua password personale:</label>
+          <div class="pin-row">
+            <span class="pwd-wrap" style="flex:1;max-width:260px;">
+              <input type="password" id="nuovaPasswordSocio" maxlength="30" placeholder="Nuova password (min. 4 caratteri)" style="max-width:100%;" onkeydown="if(event.key==='Enter'){event.preventDefault();cambiaPasswordPropriaSocio();}" />
+              <button type="button" class="btn-occhio" aria-label="Mostra o nascondi password" onclick="toggleVisibilitaPassword('nuovaPasswordSocio', this)">👁️</button>
+            </span>
+            <button type="button" class="btn-verde" onclick="cambiaPasswordPropriaSocio()">💾 Aggiorna password</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1081,7 +1091,7 @@
         el.textContent = "Errore script: " + (ev && ev.message ? ev.message : "controlla URL/Chiave");
       }
     });
-    const CHIAVE_DATI = "camper_club_cloud_v43";
+    const CHIAVE_DATI = "camper_club_cloud_v44";
     const CHIAVE_CLOUD = "camper_club_supabase_cfg_v1";
     const CHIAVE_ULTIMA_CHAT_VISTA = "camper_club_ultima_chat_vista_v1";
 
@@ -3103,6 +3113,28 @@
         const btn = document.getElementById("btnInstallaPwa");
         if (btn) btn.classList.add("nascosto");
       });
+    }
+
+    function toggleEspandiInstallazione(forzaStato) {
+      const det = document.getElementById("dettagliInstallazioneApp");
+      const btn = document.getElementById("btnEspandiInstallazione");
+      if (!det) return;
+      const apri = typeof forzaStato === "boolean" ? forzaStato : det.classList.contains("nascosto");
+      det.classList.toggle("nascosto", !apri);
+      if (btn) {
+        btn.textContent = apri ? "🔼 Comprimi" : "🔽 Espandi";
+      }
+    }
+
+    function toggleEspandiAutenticazione(forzaStato) {
+      const det = document.getElementById("dettagliAutenticazioneSocio");
+      const btn = document.getElementById("btnEspandiAutenticazione");
+      if (!det) return;
+      const apri = typeof forzaStato === "boolean" ? forzaStato : det.classList.contains("nascosto");
+      det.classList.toggle("nascosto", !apri);
+      if (btn) {
+        btn.textContent = apri ? "🔼 Comprimi" : "🔽 Espandi";
+      }
     }
 
     function nascondiBannerInstallazione() {

@@ -1,4 +1,4 @@
-const CACHE_NAME = "camper-club-amici-cloud-v43";
+const CACHE_NAME = "camper-club-amici-cloud-v44";
 const ASSETS = [
   "./",
   "./index.html",
