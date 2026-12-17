@@ -550,13 +550,13 @@
           Accedi come socio in alto per pubblicare comunicazioni, proposte di viaggio, consigli tecnici o annunci mercatino.
         </p>
         <form onsubmit="aggiungiPostBacheca(event)" class="form-griglia">
-          <div class="campo">
+          <div class="campo" style="grid-column: 1 / -1; width: 50%; min-width: 240px;">
             <label for="bTitolo">Titolo avviso *</label>
             <input type="text" id="bTitolo" required placeholder="Es. Proposta ponte del 2 giugno / Portabici usato" />
           </div>
-          <div class="campo">
+          <div class="campo" style="grid-column: 1 / -1; width: 50%; min-width: 240px;">
             <label for="bCategoria">Categoria *</label>
-            <select id="bCategoria">
+            <select id="bCategoria" style="width: 100%; padding: 10px 12px; font-size: 0.92rem;">
               <option value="Comunicazione Club">📢 Comunicazione Club</option>
               <option value="Proposta Uscita">🗺️ Proposta Uscita / Itinerario</option>
               <option value="Consigli & Tecnica">🔧 Consigli & Tecnica Camper</option>
@@ -991,7 +991,7 @@
         el.textContent = "Errore script: " + (ev && ev.message ? ev.message : "controlla URL/Chiave");
       }
     });
-    const CHIAVE_DATI = "camper_club_cloud_v35";
+    const CHIAVE_DATI = "camper_club_cloud_v38";
     const CHIAVE_CLOUD = "camper_club_supabase_cfg_v1";
 
     const DATI_INIZIALI = {
