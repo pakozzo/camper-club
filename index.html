@@ -1071,7 +1071,7 @@
     <button type="button" id="nav-soci" onclick="apriSezione('soci')"><span>👥</span><span>Soci</span></button>
     <button type="button" id="nav-chat-direttivo" class="nascosto" onclick="apriSezione('chat-direttivo')"><span>💬</span><span>Chat</span></button>
     <button type="button" id="nav-contatti" onclick="apriSezione('contatti')"><span>✉️</span><span>Contatti</span></button>
-    <button type="button" id="nav-presidente" onclick="apriSezione('presidente')"><span>👑</span><span>Presidente</span></button>
+    <button type="button" id="nav-presidente" class="nascosto" onclick="apriSezione('presidente')"><span>👑</span><span>Presidente</span></button>
   </nav>
 
   <script>
@@ -1081,7 +1081,7 @@
         el.textContent = "Errore script: " + (ev && ev.message ? ev.message : "controlla URL/Chiave");
       }
     });
-    const CHIAVE_DATI = "camper_club_cloud_v42";
+    const CHIAVE_DATI = "camper_club_cloud_v43";
     const CHIAVE_CLOUD = "camper_club_supabase_cfg_v1";
     const CHIAVE_ULTIMA_CHAT_VISTA = "camper_club_ultima_chat_vista_v1";
 
@@ -1477,6 +1477,10 @@
       }
       if (nome === "chat-direttivo" && !isDirettivoOAdmin) {
         mostraEsito("La chat è riservata a Presidente, Vicepresidente e Direttivo autenticati.", true);
+        nome = "uscite";
+      }
+      if (nome === "presidente" && !isDirettivoOAdmin) {
+        mostraEsito("La sezione Presidente è riservata a Direttivo, Presidente e Vicepresidente autenticati.", true);
         nome = "uscite";
       }
       ["uscite", "bacheca", "soci", "chat-direttivo", "contatti", "presidente"].forEach(sez => {
@@ -1943,6 +1947,16 @@
         document.getElementById("sez-uscite").classList.remove("nascosto");
         document.getElementById("nav-uscite").classList.add("attivo");
         if (navChat) navChat.classList.remove("attivo");
+      }
+
+      const navPres = document.getElementById("nav-presidente");
+      const sezPres = document.getElementById("sez-presidente");
+      if (navPres) navPres.classList.toggle("nascosto", !isDirettivoOAdmin);
+      if (!isDirettivoOAdmin && sezPres && !sezPres.classList.contains("nascosto")) {
+        sezPres.classList.add("nascosto");
+        document.getElementById("sez-uscite").classList.remove("nascosto");
+        document.getElementById("nav-uscite").classList.add("attivo");
+        if (navPres) navPres.classList.remove("attivo");
       }
 
       const boxCloud = document.getElementById("boxCloudSync");
