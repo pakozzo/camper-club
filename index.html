@@ -280,6 +280,25 @@
       color: var(--verde-scuro);
       font-weight: 700;
     }
+    @keyframes lampeggioChatSingolo {
+      0%, 100% {
+        background: #d97724;
+        color: #ffffff;
+        transform: scale(1.05);
+        box-shadow: 0 0 0 2px rgba(217, 119, 36, 0.35);
+      }
+      50% {
+        background: transparent;
+        color: var(--verde-scuro);
+        transform: scale(1);
+        box-shadow: none;
+      }
+    }
+    nav.barra-basso button.chat-nuovo-messaggio {
+      animation: lampeggioChatSingolo 1.1s infinite;
+      font-weight: 800;
+      border-radius: 10px;
+    }
     .pin-box {
       background: #f4f7f5;
       border: 1px solid var(--bordo);
@@ -320,16 +339,38 @@
       gap: 10px;
     }
     .chat-box {
-      max-height: 360px;
+      min-height: 440px;
+      max-height: 68vh;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      padding: 10px;
+      padding: 12px;
       background: #f6f9f6;
       border: 1px solid var(--bordo);
       border-radius: 10px;
       margin-bottom: 10px;
+    }
+    .chat-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .chat-filtro-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .chat-filtro-row input,
+    .chat-filtro-row select {
+      width: auto;
+      min-width: 150px;
+      padding: 6px 10px;
+      font-size: 0.84rem;
     }
     .chat-msg {
       background: #ffffff;
@@ -626,10 +667,58 @@
             <button type="button" class="btn-rosso" onclick="svuotaChatDirettivo()">🗑️ Svuota</button>
           </div>
         </div>
+        <div class="chat-toolbar">
+          <span class="nota" id="conteggioChatDirettivo">0 messaggi</span>
+          <div class="chat-filtro-row">
+            <input type="search" id="filtroTestoChat" placeholder="🔍 Cerca testo o mittente..." oninput="renderChatDirettivo()" />
+            <select id="filtroLimiteChat" onchange="renderChatDirettivo()">
+              <option value="20">Ultimi 20</option>
+              <option value="50" selected>Ultimi 50</option>
+              <option value="150">Ultimi 150</option>
+              <option value="all">Tutti i messaggi</option>
+            </select>
+            <button type="button" id="btnEspandiChat" class="btn-chiaro" onclick="toggleEspandiChatDirettivo()">↕️ Schermo ampio</button>
+          </div>
+        </div>
         <div id="elencoChatDirettivo" class="chat-box"></div>
         <form onsubmit="inviaMessaggioChatDirettivo(event)" class="chat-form">
           <input type="text" id="inputChatDirettivo" maxlength="500" required placeholder="Scrivi un messaggio riservato al Direttivo..." />
           <button type="submit" class="btn-verde">Invia ➤</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- SEZIONE CONTATTI -->
+    <section id="sez-contatti" class="nascosto">
+      <div class="titolo-sezione">
+        <h2>✉️ Contatti &amp; Scrivi al Direttivo</h2>
+        <span class="nota">Invia un messaggio diretto al Direttivo</span>
+      </div>
+      <div class="scheda" style="margin-bottom: 16px; border-left: 4px solid var(--arancio);">
+        <h3>📩 Contatta il Direttivo del Club</h3>
+        <p class="nota">
+          Hai domande sulle uscite, proposte o richieste per il club? Scrivi qui sotto: il messaggio verrà pubblicato direttamente nella <strong>Chat Riservata del Direttivo</strong>.
+        </p>
+        <form id="formContattiDirettivo" onsubmit="inviaMessaggioDaContatti(event)" class="form-griglia" style="margin-top: 8px;">
+          <div class="campo">
+            <label for="cNomeMittente">Il tuo Nome / Socio *</label>
+            <input type="text" id="cNomeMittente" required placeholder="Es. Marco Rossi" />
+          </div>
+          <div class="campo">
+            <label for="cRecapitoMittente">Email o Telefono (per risposta)</label>
+            <input type="text" id="cRecapitoMittente" placeholder="Es. 3331234567 o email@esempio.it" />
+          </div>
+          <div class="campo" style="grid-column: 1 / -1;">
+            <label for="cOggettoDirettivo">Oggetto *</label>
+            <input type="text" id="cOggettoDirettivo" required placeholder="Es. Informazioni raduno / Proposta uscita" />
+          </div>
+          <div class="campo" style="grid-column: 1 / -1;">
+            <label for="cMessaggioDirettivo">Messaggio per il Direttivo *</label>
+            <textarea id="cMessaggioDirettivo" required placeholder="Scrivi qui il tuo messaggio..."></textarea>
+          </div>
+          <div class="azioni" style="grid-column: 1 / -1;">
+            <button type="submit" class="btn-verde">📨 Invia al Direttivo</button>
+          </div>
         </form>
       </div>
     </section>
@@ -981,6 +1070,7 @@
     <button type="button" id="nav-bacheca" onclick="apriSezione('bacheca')"><span>📌</span><span>Bacheca</span></button>
     <button type="button" id="nav-soci" onclick="apriSezione('soci')"><span>👥</span><span>Soci</span></button>
     <button type="button" id="nav-chat-direttivo" class="nascosto" onclick="apriSezione('chat-direttivo')"><span>💬</span><span>Chat</span></button>
+    <button type="button" id="nav-contatti" onclick="apriSezione('contatti')"><span>✉️</span><span>Contatti</span></button>
     <button type="button" id="nav-presidente" onclick="apriSezione('presidente')"><span>👑</span><span>Presidente</span></button>
   </nav>
 
@@ -991,8 +1081,9 @@
         el.textContent = "Errore script: " + (ev && ev.message ? ev.message : "controlla URL/Chiave");
       }
     });
-    const CHIAVE_DATI = "camper_club_cloud_v38";
+    const CHIAVE_DATI = "camper_club_cloud_v42";
     const CHIAVE_CLOUD = "camper_club_supabase_cfg_v1";
+    const CHIAVE_ULTIMA_CHAT_VISTA = "camper_club_ultima_chat_vista_v1";
 
     const DATI_INIZIALI = {
       socioAttivoId: "",
@@ -1388,12 +1479,15 @@
         mostraEsito("La chat è riservata a Presidente, Vicepresidente e Direttivo autenticati.", true);
         nome = "uscite";
       }
-      ["uscite", "bacheca", "soci", "chat-direttivo", "presidente"].forEach(sez => {
+      ["uscite", "bacheca", "soci", "chat-direttivo", "contatti", "presidente"].forEach(sez => {
         const elSez = document.getElementById("sez-" + sez);
         const elNav = document.getElementById("nav-" + sez);
         if (elSez) elSez.classList.toggle("nascosto", sez !== nome);
         if (elNav) elNav.classList.toggle("attivo", sez === nome);
       });
+      if (nome === "chat-direttivo") {
+        segnaChatDirettivoLetta();
+      }
       aggiornaTutto();
     }
 
@@ -1528,6 +1622,15 @@
       } catch (e) {}
       if (err) err.classList.add("nascosto");
       verificaPrivacyObbligatoria();
+      const cNome = document.getElementById("cNomeMittente");
+      const cRecapito = document.getElementById("cRecapitoMittente");
+      if (attivo && cNome && !cNome.value) {
+        cNome.value = attivo.nome || "";
+      }
+      if (attivo && cRecapito && !cRecapito.value) {
+        cRecapito.value = attivo.telefono || attivo.email || "";
+      }
+
       verificaSchedaObbligatoriaSocio();
       mostraEsito("Informativa privacy accettata.", false);
     }
@@ -1887,6 +1990,7 @@
             renderUscite(isPres, attivo);
       renderBacheca(isPres, attivo);
       renderSoci(isPres, attivo);
+      aggiornaNotificaChatDirettivo(isDirettivoOAdmin);
       if (isDirettivoOAdmin) {
         renderChatDirettivo();
       }
@@ -2394,19 +2498,108 @@
       mostraEsito("Log degli accessi svuotato.", false);
     }
 
-    function renderChatDirettivo() {
-      const box = document.getElementById("elencoChatDirettivo");
-      if (!box) return;
+    function segnaChatDirettivoLetta() {
       const lista = Array.isArray(dati.chatDirettivo) ? dati.chatDirettivo : [];
-      const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
-      const mioId = attivo ? attivo.id : "";
+      const ultimoId = lista.length > 0 ? String(lista[lista.length - 1].id || "") : "";
+      if (ultimoId) {
+        scriviStorage(CHIAVE_ULTIMA_CHAT_VISTA, ultimoId);
+      }
+      const navChat = document.getElementById("nav-chat-direttivo");
+      if (navChat) {
+        navChat.classList.remove("chat-nuovo-messaggio");
+        navChat.innerHTML = '<span>💬</span><span>Chat</span>';
+      }
+    }
 
-      if (lista.length === 0) {
-        box.innerHTML = `<p class="nota">Nessun messaggio nella chat del Direttivo. Scrivi qui sotto per iniziare.</p>`;
+    function aggiornaNotificaChatDirettivo(isDirettivoOAdmin) {
+      const navChat = document.getElementById("nav-chat-direttivo");
+      if (!navChat) return;
+      if (!isDirettivoOAdmin) {
+        navChat.classList.remove("chat-nuovo-messaggio");
+        navChat.innerHTML = '<span>💬</span><span>Chat</span>';
+        return;
+      }
+      const lista = Array.isArray(dati.chatDirettivo) ? dati.chatDirettivo : [];
+      const ultimoId = lista.length > 0 ? String(lista[lista.length - 1].id || "") : "";
+      const sezChat = document.getElementById("sez-chat-direttivo");
+      const chatAperta = sezChat && !sezChat.classList.contains("nascosto");
+
+      if (chatAperta) {
+        segnaChatDirettivoLetta();
         return;
       }
 
-      box.innerHTML = lista.map(m => {
+      const ultimoVisto = leggiStorage(CHIAVE_ULTIMA_CHAT_VISTA) || "";
+      const haNuovi = Boolean(ultimoId && ultimoId !== ultimoVisto);
+      if (haNuovi) {
+        navChat.classList.add("chat-nuovo-messaggio");
+        navChat.innerHTML = '<span>💬</span><span>Chat</span>';
+      } else {
+        navChat.classList.remove("chat-nuovo-messaggio");
+        navChat.innerHTML = '<span>💬</span><span>Chat</span>';
+      }
+    }
+
+    let chatDirettivoEspansa = false;
+
+    function toggleEspandiChatDirettivo() {
+      chatDirettivoEspansa = !chatDirettivoEspansa;
+      const box = document.getElementById("elencoChatDirettivo");
+      const btn = document.getElementById("btnEspandiChat");
+      if (box) {
+        box.style.minHeight = chatDirettivoEspansa ? "620px" : "440px";
+        box.style.maxHeight = chatDirettivoEspansa ? "82vh" : "68vh";
+      }
+      if (btn) {
+        btn.textContent = chatDirettivoEspansa ? "↙️ Altezza normale" : "↕️ Schermo ampio";
+      }
+    }
+
+    function renderChatDirettivo() {
+      const box = document.getElementById("elencoChatDirettivo");
+      if (!box) return;
+      const listaCompleta = Array.isArray(dati.chatDirettivo) ? dati.chatDirettivo : [];
+      const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+      const mioId = attivo ? attivo.id : "";
+
+      const filtroInp = document.getElementById("filtroTestoChat");
+      const limiteSel = document.getElementById("filtroLimiteChat");
+      const cntEl = document.getElementById("conteggioChatDirettivo");
+
+      const query = (filtroInp ? filtroInp.value : "").trim().toLowerCase();
+      const limiteVal = limiteSel ? limiteSel.value : "50";
+
+      let filtrati = listaCompleta;
+      if (query) {
+        filtrati = filtrati.filter(m =>
+          String(m.testo || "").toLowerCase().includes(query) ||
+          String(m.autoreNome || "").toLowerCase().includes(query) ||
+          String(m.autoreRuolo || "").toLowerCase().includes(query)
+        );
+      }
+
+      let visibili = filtrati;
+      if (limiteVal !== "all") {
+        const n = Math.max(1, parseInt(limiteVal, 10) || 50);
+        if (filtrati.length > n) {
+          visibili = filtrati.slice(-n);
+        }
+      }
+
+      if (cntEl) {
+        cntEl.textContent = `Visualizzati ${visibili.length} su ${filtrati.length} messaggi (totale archivio: ${listaCompleta.length})`;
+      }
+
+      if (visibili.length === 0) {
+        box.innerHTML = `<p class="nota">${query ? "Nessun messaggio corrisponde alla ricerca." : "Nessun messaggio nella chat del Direttivo. Scrivi qui sotto per iniziare."}</p>`;
+        return;
+      }
+
+      const avvisoTroncati = (filtrati.length > visibili.length)
+        ? `<div class="nota" style="text-align:center;padding:6px;background:#eef3ef;border-radius:8px;">Mostrati gli ultimi ${visibili.length} messaggi. Seleziona <strong>Tutti i messaggi</strong> in alto per leggere l'intera cronologia.</div>`
+        : "";
+
+      box.innerHTML = avvisoTroncati + visibili.map(m => {
         const isMio = mioId && m.autoreId === mioId;
         return `<div class="chat-msg ${isMio ? "chat-msg-mio" : ""}">
           <div class="chat-meta">
@@ -2449,12 +2642,56 @@
         testo,
         timestamp: new Date().toISOString()
       });
-      if (dati.chatDirettivo.length > 200) {
-        dati.chatDirettivo = dati.chatDirettivo.slice(-200);
+      if (dati.chatDirettivo.length > 1000) {
+        dati.chatDirettivo = dati.chatDirettivo.slice(-1000);
       }
       if (inp) inp.value = "";
       salvaDati();
       renderChatDirettivo();
+    }
+
+    function inviaMessaggioDaContatti(e) {
+      e.preventDefault();
+      const inpNome = document.getElementById("cNomeMittente");
+      const inpRecapito = document.getElementById("cRecapitoMittente");
+      const inpOggetto = document.getElementById("cOggettoDirettivo");
+      const inpTesto = document.getElementById("cMessaggioDirettivo");
+
+      const nome = (inpNome ? inpNome.value : "").trim();
+      const recapito = (inpRecapito ? inpRecapito.value : "").trim();
+      const oggetto = (inpOggetto ? inpOggetto.value : "").trim();
+      const testo = (inpTesto ? inpTesto.value : "").trim();
+
+      if (!nome || !oggetto || !testo) {
+        mostraEsito("Compila nome, oggetto e messaggio prima di inviare.", true);
+        return;
+      }
+
+      const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+      const autoreId = attivo ? attivo.id : "CONTATTO";
+      const autoreRuolo = attivo ? (attivo.ruolo || "Socio") : "Contatti App";
+
+      const testoCompleto = `📩 [DA CONTATTI]\nOggetto: ${oggetto}` +
+        (recapito ? `\nRecapito: ${recapito}` : "") +
+        `\n\n${testo}`;
+
+      if (!Array.isArray(dati.chatDirettivo)) dati.chatDirettivo = [];
+      dati.chatDirettivo.push({
+        id: "CD-" + Date.now() + "-" + Math.floor(Math.random() * 100),
+        autoreId,
+        autoreNome: nome,
+        autoreRuolo,
+        testo: testoCompleto,
+        timestamp: new Date().toISOString()
+      });
+      if (dati.chatDirettivo.length > 1000) {
+        dati.chatDirettivo = dati.chatDirettivo.slice(-1000);
+      }
+
+      if (inpOggetto) inpOggetto.value = "";
+      if (inpTesto) inpTesto.value = "";
+      salvaDati();
+      mostraEsito("Messaggio inviato al Direttivo! È stato pubblicato nella Chat del Direttivo.", false);
     }
 
     function eliminaMessaggioChatDirettivo(id) {
