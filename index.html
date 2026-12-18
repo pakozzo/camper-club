@@ -508,7 +508,7 @@
         </div>
         <div class="azioni" style="padding-top:0;">
           <button type="button" class="btn-verde" onclick="sincronizzaOraCloud()">🔄 Sincronizza ora</button>
-          <button type="button" class="btn-chiaro" onclick="toggleConfigCloud()">⚙️ Configura Cloud</button>
+          <button type="button" class="btn-chiaro" onclick="toggleConfigCloud()">🔒 Configura Cloud</button>
         </div>
       </div>
 
@@ -534,6 +534,13 @@
           <button type="button" class="btn-verde" onclick="salvaConfigCloud()">Salva e Collega</button>
           <button type="button" class="btn-arancio" onclick="caricaStatoLocaleSuCloud()">⬆️ Invia dati locali al Cloud</button>
           <button type="button" class="btn-chiaro" onclick="disattivaCloud()">Usa solo locale</button>
+        </div>
+        <div class="pin-box" style="margin-top: 12px;">
+          <label for="nuovoPinCloud" style="font-size:0.84rem;font-weight:700;">🔑 Cambia PIN Cloud (deve essere diverso dal PIN Presidente):</label>
+          <div class="pin-row">
+            <input type="password" id="nuovoPinCloud" inputmode="numeric" maxlength="12" placeholder="Nuovo PIN Cloud (min. 4 cifre)" onkeydown="if(event.key==='Enter'){event.preventDefault();cambiaPinCloud();}" />
+            <button type="button" class="btn-arancio" onclick="cambiaPinCloud()">💾 Salva nuovo PIN Cloud</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1075,6 +1082,19 @@
     </div>
   </div>
 
+  <div id="modalPinConfigCloud" class="modal-overlay nascosto" onclick="if(event.target===this)chiudiModalPinConfigCloud()">
+    <div class="modal-card">
+      <h3>🔒 Conferma PIN — Configura Cloud</h3>
+      <p class="nota">Inserisci il <strong>PIN Cloud</strong> dedicato (diverso dal PIN Presidente) per accedere alla configurazione Supabase:</p>
+      <input type="password" id="inputPinConfigCloud" inputmode="numeric" maxlength="12" placeholder="PIN Cloud (es. 9876)" onkeydown="if(event.key==='Enter'){event.preventDefault();confermaPinConfigCloud();}" />
+      <p id="errorePinConfigCloud" class="nota nascosto" style="color:var(--no-txt);font-weight:700;"></p>
+      <div class="azioni" style="justify-content:flex-end;">
+        <button type="button" class="btn-chiaro" onclick="chiudiModalPinConfigCloud()">Annulla</button>
+        <button type="button" class="btn-verde" onclick="confermaPinConfigCloud()">🔓 Sblocca Configurazione</button>
+      </div>
+    </div>
+  </div>
+
   <nav class="barra-basso">
     <button type="button" id="nav-uscite" class="attivo" onclick="apriSezione('uscite')"><span>📅</span><span>Uscite</span></button>
     <button type="button" id="nav-bacheca" onclick="apriSezione('bacheca')"><span>📌</span><span>Bacheca</span></button>
@@ -1091,7 +1111,7 @@
         el.textContent = "Errore script: " + (ev && ev.message ? ev.message : "controlla URL/Chiave");
       }
     });
-    const CHIAVE_DATI = "camper_club_cloud_v44";
+    const CHIAVE_DATI = "camper_club_cloud_v46";
     const CHIAVE_CLOUD = "camper_club_supabase_cfg_v1";
     const CHIAVE_ULTIMA_CHAT_VISTA = "camper_club_ultima_chat_vista_v1";
 
@@ -1100,6 +1120,7 @@
       autenticato: false,
       presidenteAttivo: false,
       pinPresidente: "1234",
+      pinCloud: "9876",
       soci: [
         { id: "S1", nome: "Pasquale Ciaramella", email: "", codice: "PASQUALE01", telefono: "", ruolo: "Presidente", camper: "Da inserire", targa: "", lunghezza: "", larghezza: "", altezza: "", quotaPagata: "Sì", schedaCompletata: false }
       ],
@@ -1179,6 +1200,92 @@
       } catch (e) {}
     }
 
+    function apriPannelloConfigCloud() {
+      const box = document.getElementById("pannelloConfigCloud");
+      if (!box) return;
+      box.classList.remove("nascosto");
+      document.getElementById("sbUrl").value = configCloud.url || "";
+      document.getElementById("sbKey").value = configCloud.key || "";
+      document.getElementById("sbStanza").value = configCloud.stanza || "camper-club-amici";
+    }
+
+    function chiudiModalPinConfigCloud() {
+      const mod = document.getElementById("modalPinConfigCloud");
+      const inp = document.getElementById("inputPinConfigCloud");
+      if (inp) inp.value = "";
+      if (mod) mod.classList.add("nascosto");
+    }
+
+    function confermaPinConfigCloud() {
+      const pinPres = String(dati.pinPresidente || "1234").trim();
+      const pinAtteso = String(dati.pinCloud || "9876").trim();
+      const inp = document.getElementById("inputPinConfigCloud");
+      const err = document.getElementById("errorePinConfigCloud");
+      const pinInserito = (inp ? inp.value : "").trim();
+      if (!pinInserito) {
+        if (err) {
+          err.textContent = "Inserisci il PIN Cloud.";
+          err.classList.remove("nascosto");
+        }
+        if (inp) inp.focus();
+        return;
+      }
+      if (pinInserito === pinPres && pinPres !== pinAtteso) {
+        const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+        registraEventoAccesso(attivo ? attivo.nome : "Utente", "Tentativo fallito", "Usato PIN Presidente per Cloud");
+        salvaDati();
+        if (err) {
+          err.textContent = "Il PIN Cloud è diverso dal PIN Presidente.";
+          err.classList.remove("nascosto");
+        }
+        if (inp) {
+          inp.value = "";
+          inp.focus();
+        }
+        return;
+      }
+      if (pinInserito !== pinAtteso) {
+        const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+        registraEventoAccesso(attivo ? attivo.nome : "Utente", "Tentativo fallito", "PIN Configura Cloud errato");
+        salvaDati();
+        if (err) {
+          err.textContent = "PIN Cloud errato. Riprova.";
+          err.classList.remove("nascosto");
+        }
+        if (inp) {
+          inp.value = "";
+          inp.focus();
+        }
+        return;
+      }
+      chiudiModalPinConfigCloud();
+      apriPannelloConfigCloud();
+      mostraEsito("Configurazione Cloud sbloccata.", false);
+    }
+
+    function cambiaPinCloud() {
+      const box = document.getElementById("pannelloConfigCloud");
+      if (!box || box.classList.contains("nascosto")) {
+        mostraEsito("Sblocca prima la configurazione Cloud con il PIN Cloud.", true);
+        return;
+      }
+      const inp = document.getElementById("nuovoPinCloud");
+      const nuovoPin = (inp ? inp.value : "").trim();
+      const pinPres = String(dati.pinPresidente || "1234").trim();
+      if (nuovoPin.length < 4) {
+        mostraEsito("Il nuovo PIN Cloud deve avere almeno 4 caratteri.", true);
+        return;
+      }
+      if (nuovoPin === pinPres) {
+        mostraEsito("Il PIN Cloud deve essere diverso dal PIN Presidente.", true);
+        return;
+      }
+      dati.pinCloud = nuovoPin;
+      if (inp) inp.value = "";
+      salvaDati();
+      mostraEsito("Nuovo PIN Cloud salvato.", false);
+    }
+
     function toggleConfigCloud() {
       const isPres = Boolean(dati.presidenteAttivo);
       const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
@@ -1189,13 +1296,20 @@
       }
       const box = document.getElementById("pannelloConfigCloud");
       if (!box) return;
-      const saraVisibile = box.classList.contains("nascosto");
-      box.classList.toggle("nascosto", !saraVisibile);
-      if (saraVisibile) {
-        document.getElementById("sbUrl").value = configCloud.url || "";
-        document.getElementById("sbKey").value = configCloud.key || "";
-        document.getElementById("sbStanza").value = configCloud.stanza || "camper-club-amici";
+      if (!box.classList.contains("nascosto")) {
+        box.classList.add("nascosto");
+        return;
       }
+      const mod = document.getElementById("modalPinConfigCloud");
+      const inp = document.getElementById("inputPinConfigCloud");
+      const err = document.getElementById("errorePinConfigCloud");
+      if (err) {
+        err.textContent = "";
+        err.classList.add("nascosto");
+      }
+      if (inp) inp.value = "";
+      if (mod) mod.classList.remove("nascosto");
+      if (inp) setTimeout(() => inp.focus(), 50);
     }
 
     function aggiornaStatoCloudUI(msgExtra) {
@@ -1223,6 +1337,7 @@
       if (typeof parsed.socioAttivoId !== "string") parsed.socioAttivoId = "";
       if (typeof parsed.presidenteAttivo !== "boolean") parsed.presidenteAttivo = false;
       if (!parsed.pinPresidente || typeof parsed.pinPresidente !== "string") parsed.pinPresidente = "1234";
+      if (!parsed.pinCloud || typeof parsed.pinCloud !== "string" || parsed.pinCloud === parsed.pinPresidente) parsed.pinCloud = "9876";
       return parsed;
     }
 
@@ -1566,6 +1681,11 @@
       const nuovoPin = (nuovoInput ? nuovoInput.value : "").trim();
       if (nuovoPin.length < 4) {
         mostraEsito("Il nuovo PIN deve avere almeno 4 caratteri.", true);
+        return;
+      }
+      const pinCloudAttuale = String(dati.pinCloud || "9876").trim();
+      if (nuovoPin === pinCloudAttuale) {
+        mostraEsito("Il PIN Presidente deve essere diverso dal PIN Cloud.", true);
         return;
       }
       dati.pinPresidente = nuovoPin;
