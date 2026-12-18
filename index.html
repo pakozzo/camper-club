@@ -766,8 +766,12 @@
             <button type="button" class="btn-chiaro" onclick="bloccaPresidente()">🔒 Blocca Presidente</button>
           </div>
           <div class="pin-row">
-            <input type="password" id="nuovoPinPresidente" inputmode="numeric" maxlength="12" placeholder="Nuovo PIN (min. 4 cifre/caratteri)" />
-            <button type="button" class="btn-arancio" onclick="cambiaPinPresidente()">💾 Salva nuovo PIN</button>
+            <input type="password" id="nuovoPinPresidente" inputmode="numeric" maxlength="12" placeholder="Nuovo PIN Presidente (min. 4 cifre)" />
+            <button type="button" class="btn-arancio" onclick="cambiaPinPresidente()">💾 Salva PIN Presidente</button>
+          </div>
+          <div class="pin-row">
+            <input type="password" id="nuovoPinReset" inputmode="numeric" maxlength="12" placeholder="Nuovo PIN Dati base (min. 4 cifre)" />
+            <button type="button" class="btn-rosso" onclick="cambiaPinReset()">💾 Salva PIN Dati base</button>
           </div>
         </div>
       </div>
@@ -1072,8 +1076,8 @@
   <div id="modalPinDatiBase" class="modal-overlay nascosto" onclick="if(event.target===this)chiudiModalPinDatiBase()">
     <div class="modal-card">
       <h3>🔒 Conferma PIN — Dati base</h3>
-      <p class="nota">Inserisci il <strong>PIN Presidente</strong> per azzerare e ripristinare i dati base del club:</p>
-      <input type="password" id="inputPinDatiBase" inputmode="numeric" maxlength="12" placeholder="Inserisci PIN (es. 1234)" onkeydown="if(event.key==='Enter'){event.preventDefault();confermaRipristinaDatiConPin();}" />
+      <p class="nota">Inserisci il <strong>PIN Ripristino / Dati base</strong> dedicato (diverso dal PIN Presidente):</p>
+      <input type="password" id="inputPinDatiBase" inputmode="numeric" maxlength="12" placeholder="PIN Dati base (es. 2468)" onkeydown="if(event.key==='Enter'){event.preventDefault();confermaRipristinaDatiConPin();}" />
       <p id="errorePinDatiBase" class="nota nascosto" style="color:var(--no-txt);font-weight:700;"></p>
       <div class="azioni" style="justify-content:flex-end;">
         <button type="button" class="btn-chiaro" onclick="chiudiModalPinDatiBase()">Annulla</button>
@@ -1111,7 +1115,7 @@
         el.textContent = "Errore script: " + (ev && ev.message ? ev.message : "controlla URL/Chiave");
       }
     });
-    const CHIAVE_DATI = "camper_club_cloud_v46";
+    const CHIAVE_DATI = "camper_club_cloud_v47";
     const CHIAVE_CLOUD = "camper_club_supabase_cfg_v1";
     const CHIAVE_ULTIMA_CHAT_VISTA = "camper_club_ultima_chat_vista_v1";
 
@@ -1121,6 +1125,7 @@
       presidenteAttivo: false,
       pinPresidente: "1234",
       pinCloud: "9876",
+      pinReset: "2468",
       soci: [
         { id: "S1", nome: "Pasquale Ciaramella", email: "", codice: "PASQUALE01", telefono: "", ruolo: "Presidente", camper: "Da inserire", targa: "", lunghezza: "", larghezza: "", altezza: "", quotaPagata: "Sì", schedaCompletata: false }
       ],
@@ -1276,8 +1281,9 @@
         mostraEsito("Il nuovo PIN Cloud deve avere almeno 4 caratteri.", true);
         return;
       }
-      if (nuovoPin === pinPres) {
-        mostraEsito("Il PIN Cloud deve essere diverso dal PIN Presidente.", true);
+      const pinResetCloud = String(dati.pinReset || "2468").trim();
+      if (nuovoPin === pinPres || nuovoPin === pinResetCloud) {
+        mostraEsito("Il PIN Cloud deve essere diverso dal PIN Presidente e dal PIN Dati base.", true);
         return;
       }
       dati.pinCloud = nuovoPin;
@@ -1338,6 +1344,7 @@
       if (typeof parsed.presidenteAttivo !== "boolean") parsed.presidenteAttivo = false;
       if (!parsed.pinPresidente || typeof parsed.pinPresidente !== "string") parsed.pinPresidente = "1234";
       if (!parsed.pinCloud || typeof parsed.pinCloud !== "string" || parsed.pinCloud === parsed.pinPresidente) parsed.pinCloud = "9876";
+      if (!parsed.pinReset || typeof parsed.pinReset !== "string" || parsed.pinReset === parsed.pinPresidente || parsed.pinReset === parsed.pinCloud) parsed.pinReset = "2468";
       return parsed;
     }
 
@@ -1550,21 +1557,39 @@
     }
 
     function confermaRipristinaDatiConPin() {
-      const pinAtteso = String(dati.pinPresidente || "1234").trim();
+      const pinPres = String(dati.pinPresidente || "1234").trim();
+      const pinAtteso = String(dati.pinReset || "2468").trim();
       const inp = document.getElementById("inputPinDatiBase");
       const err = document.getElementById("errorePinDatiBase");
       const pinInserito = (inp ? inp.value : "").trim();
       if (!pinInserito) {
         if (err) {
-          err.textContent = "Inserisci il PIN Presidente.";
+          err.textContent = "Inserisci il PIN Dati base.";
           err.classList.remove("nascosto");
         }
         if (inp) inp.focus();
         return;
       }
-      if (pinInserito !== pinAtteso) {
+      if (pinInserito === pinPres && pinPres !== pinAtteso) {
+        const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+        registraEventoAccesso(attivo ? attivo.nome : "Utente", "Tentativo fallito", "Usato PIN Presidente per Dati base");
+        salvaDati();
         if (err) {
-          err.textContent = "PIN errato. Riprova.";
+          err.textContent = "Il PIN Dati base è diverso dal PIN Presidente.";
+          err.classList.remove("nascosto");
+        }
+        if (inp) {
+          inp.value = "";
+          inp.focus();
+        }
+        return;
+      }
+      if (pinInserito !== pinAtteso) {
+        const attivo = dati.autenticato && dati.socioAttivoId ? dati.soci.find(s => s.id === dati.socioAttivoId) : null;
+        registraEventoAccesso(attivo ? attivo.nome : "Utente", "Tentativo fallito", "PIN Dati base errato");
+        salvaDati();
+        if (err) {
+          err.textContent = "PIN Dati base errato. Riprova.";
           err.classList.remove("nascosto");
         }
         if (inp) {
@@ -1578,6 +1603,29 @@
       salvaDati();
       aggiornaTutto();
       mostraEsito("Dati base ripristinati con successo.", false);
+    }
+
+    function cambiaPinReset() {
+      if (!dati.presidenteAttivo) {
+        mostraEsito("Sblocca prima la modalità Presidente.", true);
+        return;
+      }
+      const inp = document.getElementById("nuovoPinReset");
+      const nuovoPin = (inp ? inp.value : "").trim();
+      const pinPres = String(dati.pinPresidente || "1234").trim();
+      const pinCloud = String(dati.pinCloud || "9876").trim();
+      if (nuovoPin.length < 4) {
+        mostraEsito("Il nuovo PIN Dati base deve avere almeno 4 caratteri.", true);
+        return;
+      }
+      if (nuovoPin === pinPres || nuovoPin === pinCloud) {
+        mostraEsito("Il PIN Dati base deve essere diverso dal PIN Presidente e dal PIN Cloud.", true);
+        return;
+      }
+      dati.pinReset = nuovoPin;
+      if (inp) inp.value = "";
+      salvaDati();
+      mostraEsito("Nuovo PIN Dati base salvato.", false);
     }
 
     function toggleVisibilitaPassword(inputId, btnEl) {
@@ -1684,8 +1732,9 @@
         return;
       }
       const pinCloudAttuale = String(dati.pinCloud || "9876").trim();
-      if (nuovoPin === pinCloudAttuale) {
-        mostraEsito("Il PIN Presidente deve essere diverso dal PIN Cloud.", true);
+      const pinResetAttuale = String(dati.pinReset || "2468").trim();
+      if (nuovoPin === pinCloudAttuale || nuovoPin === pinResetAttuale) {
+        mostraEsito("Il PIN Presidente deve essere diverso dal PIN Cloud e dal PIN Dati base.", true);
         return;
       }
       dati.pinPresidente = nuovoPin;
@@ -1981,6 +2030,8 @@
       if (inpPin) inpPin.value = "";
       const nuovoPin = document.getElementById("nuovoPinPresidente");
       if (nuovoPin) nuovoPin.value = "";
+      const nuovoPinR = document.getElementById("nuovoPinReset");
+      if (nuovoPinR) nuovoPinR.value = "";
       const pannelloCloud = document.getElementById("pannelloConfigCloud");
       if (pannelloCloud) pannelloCloud.classList.add("nascosto");
       if (socioUscente || eraPresidente) salvaDati(); else salvaDatiLocale();
