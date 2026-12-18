@@ -589,6 +589,20 @@
         </div>
       </div>
       <div id="listaUscite" class="griglia"></div>
+
+      <details class="pres-accordion" id="cartellaArchivioUscite" style="margin-top: 18px;">
+        <summary>
+          <span>🗂️ Archivio Uscite Passate</span>
+          <span class="badge badge-dir" id="conteggioArchivioUscite">0</span>
+        </summary>
+        <div class="pres-acc-body">
+          <div class="scheda-top" style="margin-bottom: 10px;">
+            <p class="nota">Le uscite la cui data di fine è già trascorsa vengono spostate automaticamente in questa cartella.</p>
+            <button type="button" class="btn-chiaro" onclick="stampaArchivioUscite()">🖨️ Stampa Archivio</button>
+          </div>
+          <div id="listaUsciteArchivio" class="griglia"></div>
+        </div>
+      </details>
     </section>
 
     <!-- SEZIONE 2: BACHECA -->
@@ -1115,7 +1129,7 @@
         el.textContent = "Errore script: " + (ev && ev.message ? ev.message : "controlla URL/Chiave");
       }
     });
-    const CHIAVE_DATI = "camper_club_cloud_v47";
+    const CHIAVE_DATI = "camper_club_cloud_v48";
     const CHIAVE_CLOUD = "camper_club_supabase_cfg_v1";
     const CHIAVE_ULTIMA_CHAT_VISTA = "camper_club_ultima_chat_vista_v1";
 
@@ -2597,14 +2611,27 @@
     }
 
     function stampaTutteUscite() {
-      const blocchi = dati.uscite.length === 0
+      const attive = (dati.uscite || []).filter(u => !isUscitaPassata(u));
+      const blocchi = attive.length === 0
         ? "<p>Nessuna uscita in programma.</p>"
-        : dati.uscite.map(u => {
+        : attive.map(u => {
             const part = Array.isArray(u.partecipanti) ? u.partecipanti : [];
             const nomi = part.map(id => dati.soci.find(s => s.id === id)?.nome).filter(Boolean).join(", ");
             return `<div class="scheda-uscita"><h3>${esc(u.titolo)}</h3><p><strong>Periodo:</strong> ${esc(formattaPeriodoUscita(u))} • <strong>Luogo:</strong> ${esc(u.luogo)}</p>${u.note ? `<p style="margin-top:6px;">${esc(u.note)}</p>` : ""}${u.fileNome ? `<p style="margin-top:4px;">📎 Allegato: ${esc(u.fileNome)}</p>` : ""}<p style="margin-top:6px;"><strong>Equipaggi (${part.length}):</strong> ${esc(nomi || "nessuno")}</p></div>`;
           }).join("");
-      apriFinestraStampa("Calendario Uscite & Raduni", blocchi);
+      apriFinestraStampa("Calendario Uscite & Raduni in Programma", blocchi);
+    }
+
+    function stampaArchivioUscite() {
+      const archiviate = (dati.uscite || []).filter(u => isUscitaPassata(u));
+      const blocchi = archiviate.length === 0
+        ? "<p>Nessuna uscita presente nell'archivio.</p>"
+        : archiviate.map(u => {
+            const part = Array.isArray(u.partecipanti) ? u.partecipanti : [];
+            const nomi = part.map(id => dati.soci.find(s => s.id === id)?.nome).filter(Boolean).join(", ");
+            return `<div class="scheda-uscita"><h3>${esc(u.titolo)}</h3><p><strong>Periodo:</strong> ${esc(formattaPeriodoUscita(u))} • <strong>Luogo:</strong> ${esc(u.luogo)}</p>${u.note ? `<p style="margin-top:6px;">${esc(u.note)}</p>` : ""}${u.fileNome ? `<p style="margin-top:4px;">📎 Allegato: ${esc(u.fileNome)}</p>` : ""}<p style="margin-top:6px;"><strong>Equipaggi (${part.length}):</strong> ${esc(nomi || "nessuno")}</p></div>`;
+          }).join("");
+      apriFinestraStampa("Archivio Uscite Passate", blocchi);
     }
 
     function apriAllegatoGenerico(itemId, sezione) {
@@ -2991,26 +3018,64 @@
       mostraEsito("Movimento rimosso dalla cassa.", false);
     }
 
+    function isUscitaPassata(u) {
+      if (!u) return false;
+      const dataRif = String(u.dataFine || u.data || "").trim();
+      if (!dataRif) return false;
+      const d = new Date();
+      const oggiIso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      return dataRif < oggiIso;
+    }
+
+    function renderSchedaUscita(u, isPres, socioAutenticato, isArchiviata) {
+      const idAttivo = socioAutenticato ? socioAutenticato.id : "";
+      const part = Array.isArray(u.partecipanti) ? u.partecipanti : [];
+      const ioPartecipo = idAttivo ? part.includes(idAttivo) : false;
+      const nomiPart = part.map(id => dati.soci.find(s => s.id === id)?.nome).filter(Boolean).join(", ");
+      const testoEquipaggi = (socioAutenticato || isPres)
+        ? esc(nomiPart || "nessuno ancora")
+        : (part.length > 0 ? `${part.length} equipaggi confermati (accedi per vedere i nomi)` : "nessuno ancora");
+      const allegatoBlocco = u.fileDataUrl
+        ? `<div class="allegato-box"><span>📎 <strong>${esc(u.fileNome || "Programma allegato")}</strong></span><button type="button" class="btn-chiaro" onclick="apriAllegatoGenerico('${esc(u.id)}', 'uscite')">Apri / Stampa file</button></div>`
+        : "";
+      const badgeHtml = isArchiviata
+        ? `<span class="badge badge-dir">🗂️ Archiviata</span>`
+        : `<span class="badge ${ioPartecipo ? "badge-ok" : "badge-no"}">${socioAutenticato ? (ioPartecipo ? "Confermato" : "Non confermato") : "Accedi per aderire"}</span>`;
+      const btnPartecipaHtml = isArchiviata
+        ? ""
+        : `<button type="button" class="btn-verde" onclick="togglePartecipazione('${esc(u.id)}')">${socioAutenticato ? (ioPartecipo ? "Annulla adesione" : "Confermo partecipazione") : "🔒 Accedi per confermare"}</button>`;
+      const btnModificaHtml = ((idAttivo && u.autoreId === idAttivo) || isPres || (socioAutenticato && !u.autoreId))
+        ? `<button type="button" class="btn-chiaro" onclick="apriModificaUscita('${esc(u.id)}')">✏️ Modifica</button>`
+        : "";
+      return `<div class="scheda" style="${isArchiviata ? "opacity:0.92;background:#fafcfb;" : ""}"><div class="scheda-top"><div><h3>${esc(u.titolo)}</h3><p class="nota">📅 ${esc(formattaPeriodoUscita(u))} • 📍 ${esc(u.luogo)}</p></div>${badgeHtml}</div>${u.note ? `<p style="font-size:0.9rem;white-space:pre-line;">${esc(u.note)}</p>` : ""}${allegatoBlocco}<div class="misure-box">🚐 Equipaggi (${part.length}): <strong>${testoEquipaggi}</strong></div><div class="azioni">${btnPartecipaHtml}${btnModificaHtml}<button type="button" class="btn-chiaro" onclick="stampaSingolaUscita('${esc(u.id)}')">🖨️ Stampa Scheda</button>${isPres ? `<button type="button" class="btn-rosso" onclick="eliminaUscita('${esc(u.id)}')">Elimina</button>` : ""}</div></div>`;
+    }
+
     function renderUscite(isPres, socioAutenticato) {
       const box = document.getElementById("listaUscite");
-      document.getElementById("conteggioUscite").textContent = `${dati.uscite.length} uscite`;
-      if (dati.uscite.length === 0) {
-        box.innerHTML = `<div class="scheda"><p class="nota">Nessuna uscita inserita.</p></div>`;
-        return;
+      const boxArch = document.getElementById("listaUsciteArchivio");
+      const cntEl = document.getElementById("conteggioUscite");
+      const cntArchEl = document.getElementById("conteggioArchivioUscite");
+
+      const tutte = Array.isArray(dati.uscite) ? dati.uscite : [];
+      const attive = tutte.filter(u => !isUscitaPassata(u));
+      const archiviate = tutte.filter(u => isUscitaPassata(u));
+
+      if (cntEl) cntEl.textContent = `${attive.length} in programma`;
+      if (cntArchEl) cntArchEl.textContent = `${archiviate.length}`;
+
+      if (attive.length === 0) {
+        box.innerHTML = `<div class="scheda"><p class="nota">Nessuna uscita in programma al momento.</p></div>`;
+      } else {
+        box.innerHTML = attive.map(u => renderSchedaUscita(u, isPres, socioAutenticato, false)).join("");
       }
-      const idAttivo = socioAutenticato ? socioAutenticato.id : "";
-      box.innerHTML = dati.uscite.map(u => {
-        const part = Array.isArray(u.partecipanti) ? u.partecipanti : [];
-        const ioPartecipo = idAttivo ? part.includes(idAttivo) : false;
-        const nomiPart = part.map(id => dati.soci.find(s => s.id === id)?.nome).filter(Boolean).join(", ");
-        const testoEquipaggi = (socioAutenticato || isPres)
-          ? esc(nomiPart || "nessuno ancora")
-          : (part.length > 0 ? `${part.length} equipaggi confermati (accedi per vedere i nomi)` : "nessuno ancora");
-        const allegatoBlocco = u.fileDataUrl
-          ? `<div class="allegato-box"><span>📎 <strong>${esc(u.fileNome || "Programma allegato")}</strong></span><button type="button" class="btn-chiaro" onclick="apriAllegatoGenerico('${esc(u.id)}', 'uscite')">Apri / Stampa file</button></div>`
-          : "";
-        return `<div class="scheda"><div class="scheda-top"><div><h3>${esc(u.titolo)}</h3><p class="nota">📅 ${esc(formattaPeriodoUscita(u))} • 📍 ${esc(u.luogo)}</p></div><span class="badge ${ioPartecipo ? "badge-ok" : "badge-no"}">${socioAutenticato ? (ioPartecipo ? "Confermato" : "Non confermato") : "Accedi per aderire"}</span></div>${u.note ? `<p style="font-size:0.9rem;white-space:pre-line;">${esc(u.note)}</p>` : ""}${allegatoBlocco}<div class="misure-box">🚐 Equipaggi (${part.length}): <strong>${testoEquipaggi}</strong></div><div class="azioni"><button type="button" class="btn-verde" onclick="togglePartecipazione('${esc(u.id)}')">${socioAutenticato ? (ioPartecipo ? "Annulla adesione" : "Confermo partecipazione") : "🔒 Accedi per confermare"}</button>${((idAttivo && u.autoreId === idAttivo) || isPres || (socioAutenticato && !u.autoreId)) ? `<button type="button" class="btn-chiaro" onclick="apriModificaUscita('${esc(u.id)}')">✏️ Modifica</button>` : ""}<button type="button" class="btn-chiaro" onclick="stampaSingolaUscita('${esc(u.id)}')">🖨️ Stampa Scheda</button>${isPres ? `<button type="button" class="btn-rosso" onclick="eliminaUscita('${esc(u.id)}')">Elimina</button>` : ""}</div></div>`;
-      }).join("");
+
+      if (boxArch) {
+        if (archiviate.length === 0) {
+          boxArch.innerHTML = `<div class="scheda"><p class="nota">Nessuna uscita archiviata nell'archivio.</p></div>`;
+        } else {
+          boxArch.innerHTML = archiviate.map(u => renderSchedaUscita(u, isPres, socioAutenticato, true)).join("");
+        }
+      }
     }
 
     function togglePartecipazione(uscitaId) {
